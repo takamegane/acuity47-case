@@ -37,9 +37,14 @@ def parts_global(node):
         return [(ch.label, ch.color, Compound(ch.solids()).moved(node.location)) for ch in node.children]
     return [(node.label, node.color, Compound(node.solids()))]
 
+_proto = {}
 def instance(node, dx, label):
+    # 同じ部品は形を1回だけ作り（_proto）、位置だけ変えて配置する → STEPでは形を共有して書き出される
+    key = id(node)
+    if key not in _proto:
+        _proto[key] = parts_global(node)
     kids = []
-    for lab, col, shp in parts_global(node):
+    for lab, col, shp in _proto[key]:
         k = shp.moved(Location((dx, 0, 0))); k.label = lab
         if col is not None: k.color = col
         kids.append(k)
@@ -54,8 +59,10 @@ for i, (x, y) in enumerate(sorted(positions, key=lambda p: (-p[1], p[0]))):
     switches.append(instance(sw_by_row[y], x - X0, f'SW_{i+1:02d}'))
     if not (y == -28.575 and x == 0.0):
         c = cap_by_row[y]
-        k = Compound(c.solids()).moved(Location((x - X0, 0, 0)))
-        k.label = f'{c.label.split("_v")[0]}_{i+1:02d}'; k.color = c.color
+        if ('cap', id(c)) not in _proto:
+            _proto[('cap', id(c))] = Compound(c.solids())
+        k = _proto[('cap', id(c))].moved(Location((x - X0, 0, 0)))
+        k.label = c.label.split('_v')[0]; k.color = c.color   # 同じ形は同じ部品として書き出されるため、名前は種類名（R2_1u等）にする
         caps.append(k)
 
 # 2Uキーキャップ（Convex_2u）：中央の軸穴をスイッチ中心に合わせ、スタビの肩に乗る高さに置く
