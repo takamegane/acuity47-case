@@ -19,6 +19,8 @@ kids = list(src.children)
 pcb = [c for c in kids if c.label.startswith('PCB')][0]
 plate = [c for c in kids if c.label.startswith('TopPlate')][0]
 fly = [c for c in kids if 'Fly' in c.label][0]
+# ④以降はFlyを最終位置へ（v3の仮置きから z' を +1.545：基板のコネクタ側の面 z'=0.095）
+FLY_DZ = 0.0 if STAGE in ('step1', 'step2') else 1.545
 sw_src = [c for c in kids if c.label.startswith('MX_Switch')]
 cap_src = [c for c in kids if re.match(r'R\d_1u', c.label)]
 top = import_step(f'{ROOT}/output/ACUITY47_{STAGE}_top.step'); top.label = 'Top_case'; top.color = Color(0.56, 0.70, 0.85)
@@ -40,6 +42,14 @@ def parts_global(node):
     if node.children:
         return [(ch.label, ch.color, Compound(ch.solids()).moved(node.location)) for ch in node.children]
     return [(node.label, node.color, Compound(node.solids()))]
+
+if FLY_DZ:
+    fly_parts = []
+    for lab, col, shp in parts_global(fly):
+        k = shp.moved(Location((0, 0, FLY_DZ))); k.label = lab
+        if col is not None: k.color = col
+        fly_parts.append(k)
+    fly = Compound(label=fly.label, children=fly_parts)
 
 _proto = {}
 def instance(node, dx, label):
@@ -109,11 +119,18 @@ screws.label = 'TabScrews_M2x5'; screws.color = Color(0.3, 0.3, 0.3)
 washers = Compound([(Cylinder(2.5, 0.5, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Cylinder(1.1, 0.5, align=(Align.CENTER, Align.CENTER, Align.MIN))).moved(Location((x, y, 10.6))) for x, y in holes])
 washers.label = 'NylonWashers_0.5'; washers.color = Color(0.95, 0.85, 1.0)
 
+extra = []
+if FLY_DZ:
+    # Fly固定ネジ（参考）：M2ボタンボルト（頭 φ3.5×高さ1.1と仮定）×5、2本で1部品
+    fs = Compound([Cylinder(1.75, 1.1, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, 33.722, 0.095)))
+                   .fuse(Cylinder(1.0, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, 33.722, 0.095)))) for x in (-9.5, 9.5)])
+    fs.label = 'FlyScrews_M2x5_button'; fs.color = Color(0.3, 0.3, 0.3)
+    extra.append(fs)
 asm = Compound(label=f'ACUITY47_{STAGE}', children=[
     top, bot, pcb, plate, fly,
     Compound(label='Switches', children=switches),
     Compound(label='Keycaps', children=caps),
-    stab, screws, washers])
+    stab, screws, washers] + extra)
 if DESK:
     # 机に置いた向き：X軸まわりに+7°回し（奥が上がる）、底面（手前の外側の端 y=-46.6, z'=-1.0 を通る面）をZ=0に合わせる
     import math
