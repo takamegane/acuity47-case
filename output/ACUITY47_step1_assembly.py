@@ -1,0 +1,107 @@
+# ACUITY47 モデリング① 組立データ（全スイッチ・全キーキャップ・スタビライザー付き）
+# 先に output/ACUITY47_step1.py で上下のケースを作ってから実行する
+#   python output/ACUITY47_step1_assembly.py <リポジトリのルート>
+import sys, re
+from build123d import *
+ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
+
+SW_SHOULDER = 16.985        # スイッチの軸の肩（キーキャップが乗る高さ）
+STAB_SHOULDER = 17.1005     # スタビライザー（モデル）の軸の肩。STEP実測
+CAP_SKIRT = 15.985          # 1Uキーキャップのスカート下端（叩き台どおり）
+STAB_X = 11.9               # スタビの左右の位置（KiCadの穴位置。モデルの11.938ではなく基板に合わせる）
+
+src = import_step(f'{ROOT}/base/top_mount_case_v3.step')
+kids = list(src.children)
+pcb = [c for c in kids if c.label.startswith('PCB')][0]
+plate = [c for c in kids if c.label.startswith('TopPlate')][0]
+fly = [c for c in kids if 'Fly' in c.label][0]
+sw_src = [c for c in kids if c.label.startswith('MX_Switch')]
+cap_src = [c for c in kids if re.match(r'R\d_1u', c.label)]
+top = import_step(f'{ROOT}/output/ACUITY47_step1_top.step'); top.label = 'Top_case'; top.color = Color(0.56, 0.70, 0.85)
+bot = import_step(f'{ROOT}/output/ACUITY47_step1_bottom.step'); bot.label = 'Bottom_case'; bot.color = Color(0.90, 0.69, 0.48)
+
+def row_of(shape):
+    y = shape.bounding_box().center().Y
+    return min((28.575, 9.525, -9.525, -28.575), key=lambda r: abs(r - y))
+
+# スイッチの位置：KiCadのフットプリント（基板中心を原点、+Yが奥）
+COLS = [-104.775 + 19.05 * i for i in range(12)]
+ROWS = [28.575, 9.525, -9.525, -28.575]
+positions = [(x, y) for y in ROWS for x in COLS if not (y == -28.575 and abs(x) < 10)]
+positions.append((0.0, -28.575))   # 最下段中央の2U（スイッチは中央に1個）
+assert len(positions) == 47
+
+def parts_global(node):
+    """部品(親)の子を、それぞれ独立した形状（全体座標）として取り出す。copyは使わない（子の共有で構造が壊れるため）"""
+    if node.children:
+        return [(ch.label, ch.color, Compound(ch.solids()).moved(node.location)) for ch in node.children]
+    return [(node.label, node.color, Compound(node.solids()))]
+
+def instance(node, dx, label):
+    kids = []
+    for lab, col, shp in parts_global(node):
+        k = shp.moved(Location((dx, 0, 0))); k.label = lab
+        if col is not None: k.color = col
+        kids.append(k)
+    return Compound(label=label, children=kids)
+
+sw_by_row = {row_of(s): s for s in sw_src}
+cap_by_row = {}
+for c in cap_src: cap_by_row.setdefault(row_of(c), c)
+X0 = -104.775
+switches, caps = [], []
+for i, (x, y) in enumerate(sorted(positions, key=lambda p: (-p[1], p[0]))):
+    switches.append(instance(sw_by_row[y], x - X0, f'SW_{i+1:02d}'))
+    if not (y == -28.575 and x == 0.0):
+        c = cap_by_row[y]
+        k = Compound(c.solids()).moved(Location((x - X0, 0, 0)))
+        k.label = f'{c.label.split("_v")[0]}_{i+1:02d}'; k.color = c.color
+        caps.append(k)
+
+# 2Uキーキャップ（Convex_2u）：中央の軸穴をスイッチ中心に合わせ、スタビの肩に乗る高さに置く
+k2 = import_step(f'{ROOT}/data/step/Convex_2u.step')
+kb = k2.bounding_box()
+cyl = [f for f in k2.faces() if f.geom_type == GeomType.CYLINDER and abs(f.radius - 2.75) < 0.01]
+cx = sorted({round(f.bounding_box().center().X, 3) for f in cyl}); cy = round(cyl[0].bounding_box().center().Y, 3)
+mid = cx[len(cx) // 2]
+lift = max(0.0, STAB_SHOULDER - SW_SHOULDER)
+k2 = k2.moved(Location((0 - mid, -28.575 - cy, CAP_SKIRT + lift - kb.min.Z)))
+k2.label = 'Convex_2u'; k2.color = Color(0.83, 0.835, 0.83)
+caps.append(k2)
+
+# スタビライザー：PCB上面(Z=5.6)基準、180°回転（KiCadの穴：⌀4.0がY=-20.335、⌀3.05がY=-35.575）
+st = import_step(f'{ROOT}/data/step/stabilizer_2u.step')
+base_loc = Location((0, -28.575, 5.6)) * Location((0, 0, 0), (0, 0, 180))
+stab_parts = []
+for side in st.children:
+    group = []
+    for lab, col, shp in parts_global(side):
+        g = shp.moved(base_loc); g.label = lab
+        if col is not None: g.color = col
+        group.append(g)
+    if side.label in ('left', 'right'):
+        cxm = Compound([g for g in group]).bounding_box().center().X
+        target = STAB_X if cxm > 0 else -STAB_X
+        moved = []
+        for g in group:
+            h = g.moved(Location((target - cxm, 0, 0))); h.label = g.label; h.color = g.color; moved.append(h)
+        stab_parts.append(Compound(label=side.label, children=moved))
+    else:
+        stab_parts.extend(group)
+stab = Compound(label='Stabilizer_2U', children=stab_parts)
+
+# タブのネジ・ワッシャー：それぞれ1つのコンポーネント（8個の形状を1部品にまとめる）
+holes = [(x, y) for y in (-41.1, 41.1) for x in (-95.25, -38.1, 38.1, 95.25)]
+screws = Compound([Cylinder(1.9, 2.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, y, 9.1)))
+                   .fuse(Cylinder(1.0, 5.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, 9.1)))) for x, y in holes])
+screws.label = 'TabScrews_M2x5'; screws.color = Color(0.3, 0.3, 0.3)
+washers = Compound([(Cylinder(2.5, 0.5, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Cylinder(1.1, 0.5, align=(Align.CENTER, Align.CENTER, Align.MIN))).moved(Location((x, y, 10.6))) for x, y in holes])
+washers.label = 'NylonWashers_0.5'; washers.color = Color(0.95, 0.85, 1.0)
+
+asm = Compound(label='ACUITY47_step1', children=[
+    top, bot, pcb, plate, fly,
+    Compound(label='Switches', children=switches),
+    Compound(label='Keycaps', children=caps),
+    stab, screws, washers])
+export_step(asm, f'{ROOT}/output/ACUITY47_step1_assembly.step')
+print('switches', len(switches), 'keycaps', len(caps), '2U lift', round(lift, 4))
