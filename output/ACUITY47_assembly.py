@@ -19,6 +19,11 @@ kids = list(src.children)
 pcb = [c for c in kids if c.label.startswith('PCB')][0]
 plate = [c for c in kids if c.label.startswith('TopPlate')][0]
 fly = [c for c in kids if 'Fly' in c.label][0]
+if STAGE not in ('step1', 'step2', 'step4'):
+    # ⑤以降：角を R1.0 にしたプレート（output/ACUITY47_TopPlate_R1.step、元の座標 Z 0〜1.5）を z'=9.1〜10.6 に置く
+    _p = import_step(f'{ROOT}/output/ACUITY47_TopPlate_R1.step').moved(Location((0, 0, 9.1)))
+    _p.label = 'TopPlate_R1'; _p.color = plate.color
+    plate = _p
 # ④以降はFlyを最終位置へ（v3の仮置きから z' を +1.545：基板のコネクタ側の面 z'=0.095）
 FLY_DZ = 0.0 if STAGE in ('step1', 'step2') else 1.545
 sw_src = [c for c in kids if c.label.startswith('MX_Switch')]

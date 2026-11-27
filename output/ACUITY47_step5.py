@@ -10,6 +10,8 @@
 #   トップにかかる長さ4.0 → ネジ先 z'=10.6。頭の座面 z' = 10.6 - ネジの長さ
 #   ゴム足の座繰り（本人決定 案C、2026-11-27）：⌀10.5×深さ0.5、中心 X±108.7・Y±36.5（プレート基準のXY）。
 #     底面（机に置く面）に垂直に掘る。左右の縁・前後の縁から同じ10.1内側、四隅のネジの中心から8.63、座繰りの上の床は最小約2.48
+#   内側の角 R1.5（本人決定 2026-11-27）：トップの枠（z' 6.6〜16.6）とボトムの空洞（z' 1.0〜6.6）の縦の角4か所（X±114.8・Y±38.6）
+#     JLCCNCの設計ガイドの目安 R=(深さ/10)+0.5 の、トップの枠（深さ10）での値。プレートの角 R1.0（ACUITY47_TopPlate_R1.step）と同心
 import sys, math
 from build123d import *
 ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
@@ -50,6 +52,45 @@ S7, C7 = math.sin(math.radians(7)), math.cos(math.radians(7))
 for (x, y) in FEET:
     pl = Plane(origin=(x, y, zb(y)), x_dir=(1, 0, 0), z_dir=(0, S7, C7))
     bottom = bottom - pl * Pos(0, 0, -1.0) * Cylinder(FOOT_D / 2, 1.0 + FOOT_DEPTH, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+# 内側の縦の角を R1.5（トップの枠・ボトムの空洞）
+IN_R = 1.5
+def inner_vertical_edges(shape):
+    return [e for e in shape.edges()
+            if abs(abs(e.position_at(0).X) - 114.8) < 1e-4 and abs(abs(e.position_at(0).Y) - 38.6) < 1e-4
+            and abs(e.position_at(0).X - e.position_at(1).X) < 1e-6 and abs(e.position_at(0).Y - e.position_at(1).Y) < 1e-6]
+tv, bv = inner_vertical_edges(top), inner_vertical_edges(bottom)
+print('inner corner edges: top', len(tv), '/ bottom', len(bv))
+assert len(tv) == 4 and len(bv) == 4
+top = fillet(tv, IN_R)
+bottom = fillet(bv, IN_R)
+
+# 外側の面取り C0.2（本人決定 2026-11-27：なるべく薄く、エッジ感を残す。JLCCNCの標準の面取り「約0.2」と同じ大きさ）
+#   対象：外形の縁（上面・継ぎ目・底面の外周、外の縦の角）と、トップの上面の内の縁（キーキャップの周り）
+#   それ以外の縁（穴・座繰り・USB開口など）はJLCCNCの標準の面取り・バリ取りに任せる
+CH = 0.2
+OXH, OYH, IXH, IYH = 118.8, 46.6, 114.8, 38.6
+def on_bottom_plane(p): return abs(p.Z - zb(p.Y)) < 1e-4
+def outer_flags(p, z_top):
+    return [abs(abs(p.X) - OXH) < 1e-4, abs(abs(p.Y) - OYH) < 1e-4,
+            abs(p.Z - SPLIT) < 1e-4, abs(p.Z - z_top) < 1e-4 if z_top is not None else on_bottom_plane(p)]
+def outer_edges(shape, z_top):
+    out = []
+    for e in shape.edges():
+        pts = [e.position_at(t) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        if all(sum(outer_flags(p, z_top)) >= 2 for p in pts):
+            out.append(e)
+    return out
+def on_rim_inner(p):   # 上面の内の縁：直線部（X±114.8 または Y±38.6）か、角の R1.5 の円弧
+    on_arc = abs(math.hypot(abs(p.X) - (IXH - IN_R), abs(p.Y) - (IYH - IN_R)) - IN_R) < 1e-4 and abs(p.X) >= IXH - IN_R - 1e-6 and abs(p.Y) >= IYH - IN_R - 1e-6
+    return abs(p.Z - 16.6) < 1e-4 and (abs(abs(p.X) - IXH) < 1e-4 or abs(abs(p.Y) - IYH) < 1e-4 or on_arc)
+def rim_inner_edges(shape):
+    return [e for e in shape.edges() if all(on_rim_inner(p) for p in (e.position_at(t) for t in (0.0, 0.25, 0.5, 0.75, 1.0)))]
+te = outer_edges(top, 16.6) + rim_inner_edges(top)
+be = outer_edges(bottom, None)
+print('chamfer edges: top', len(te), '/ bottom', len(be))
+top = chamfer(te, CH)
+bottom = chamfer(be, CH)
 
 top.label, bottom.label = 'Top_case', 'Bottom_case'
 top.color, bottom.color = Color(0.56, 0.70, 0.85), Color(0.90, 0.69, 0.48)
