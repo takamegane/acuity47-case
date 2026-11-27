@@ -133,9 +133,19 @@ if STAGE not in ('step1', 'step2', 'step4'):
         seat = 10.6 - L
         cs = Compound([Cylinder(2.0, 1.6, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, y, seat)))
                        .fuse(Cylinder(1.0, L, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, seat))))
-                       for x in (-107.0, -25.0, 25.0, 107.0)])
+                       for x in (-114.8, -25.0, 25.0, 114.8)])
         cs.label = lab; cs.color = Color(0.3, 0.3, 0.3)
         extra.append(cs)
+    # ゴム足（参考）：⌀10・厚さ2.0（座繰り0.5に入り、底面から1.5出る）と仮定。底面に垂直、中心 X±108.7・Y±36.5
+    import math as _m
+    _s7, _c7 = _m.sin(_m.radians(7)), _m.cos(_m.radians(7))
+    feet = []
+    for fx in (-108.7, 108.7):
+        for fy in (-36.5, 36.5):
+            pl = Plane(origin=(fx, fy, -1.0 - _m.tan(_m.radians(7)) * (fy + 46.6)), x_dir=(1, 0, 0), z_dir=(0, _s7, _c7))
+            feet.append(pl * Pos(0, 0, 0.5) * Cylinder(5.0, 2.0, align=(Align.CENTER, Align.CENTER, Align.MAX)))
+    rf = Compound(feet); rf.label = 'RubberFeet_ref_D10'; rf.color = Color(0.15, 0.15, 0.15)
+    extra.append(rf)
 asm =Compound(label=f'ACUITY47_{STAGE}', children=[
     top, bot, pcb, plate, fly,
     Compound(label='Switches', children=switches),
