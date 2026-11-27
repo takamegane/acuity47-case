@@ -126,7 +126,17 @@ if FLY_DZ:
                    .fuse(Cylinder(1.0, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, 33.722, 0.095)))) for x in (-9.5, 9.5)])
     fs.label = 'FlyScrews_M2x5_button'; fs.color = Color(0.3, 0.3, 0.3)
     extra.append(fs)
-asm = Compound(label=f'ACUITY47_{STAGE}', children=[
+if STAGE not in ('step1', 'step2', 'step4'):
+    # ⑤以降：ケースを留めるネジ（参考）。鍋ネジ（頭 φ4.0×高さ1.6）、ネジ先 z'=10.6、軸はプレートに垂直
+    #   手前 M2×10（座面 z'=0.6）、奥 M2×16（座面 z'=-5.4）。手前4本・奥4本でそれぞれ1部品
+    for y, L, lab in ((-42.6, 10.0, 'CaseScrews_M2x10_front'), (42.6, 16.0, 'CaseScrews_M2x16_back')):
+        seat = 10.6 - L
+        cs = Compound([Cylinder(2.0, 1.6, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, y, seat)))
+                       .fuse(Cylinder(1.0, L, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, seat))))
+                       for x in (-107.0, -25.0, 25.0, 107.0)])
+        cs.label = lab; cs.color = Color(0.3, 0.3, 0.3)
+        extra.append(cs)
+asm =Compound(label=f'ACUITY47_{STAGE}', children=[
     top, bot, pcb, plate, fly,
     Compound(label='Switches', children=switches),
     Compound(label='Keycaps', children=caps),
