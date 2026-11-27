@@ -141,15 +141,24 @@ if STAGE not in ('step1', 'step2', 'step4'):
                        for x in (-114.8, -25.0, 25.0, 114.8)])
         cs.label = lab; cs.color = Color(0.3, 0.3, 0.3)
         extra.append(cs)
-    # ゴム足（参考）：⌀10・厚さ2.0（座繰り0.5に入り、底面から1.5出る）と仮定。底面に垂直、中心 X±108.7・Y±36.5
+    # ゴム足（参考）：⑤⑥は⌀10・厚さ2.0（座繰り0.5に入り、底面から1.5出る）と仮定。⑦以降は下のドーム形。底面に垂直、中心 X±108.7・Y±36.5
     import math as _m
     _s7, _c7 = _m.sin(_m.radians(7)), _m.cos(_m.radians(7))
     feet = []
     for fx in (-108.7, 108.7):
         for fy in (-36.5, 36.5):
             pl = Plane(origin=(fx, fy, -1.0 - _m.tan(_m.radians(7)) * (fy + 46.6)), x_dir=(1, 0, 0), z_dir=(0, _s7, _c7))
-            feet.append(pl * Pos(0, 0, 0.5) * Cylinder(5.0, 2.0, align=(Align.CENTER, Align.CENTER, Align.MAX)))
-    rf = Compound(feet); rf.label = 'RubberFeet_ref_D10'; rf.color = Color(0.15, 0.15, 0.15)
+            if STAGE in ('step5', 'step6'):
+                feet.append(pl * Pos(0, 0, 0.5) * Cylinder(5.0, 2.0, align=(Align.CENTER, Align.CENTER, Align.MAX)))
+            else:
+                # ⑦以降：半球形（ドーム形）のゴム足 3M CS-101（商品名の「7.9x2.2mm」：底面の直径7.9・高さ2.2）
+                #   形は球の一部と仮定（球の半径 (3.95²+2.2²)/(2×2.2)≈4.646）。底面を座繰りの底（底面から0.5内側）に貼る → 1.7出る
+                _a, _h = 7.9 / 2, 2.2
+                _R = (_a ** 2 + _h ** 2) / (2 * _h)
+                dome = Pos(0, 0, -_h + _R) * Sphere(_R) & Box(10, 10, _h, align=(Align.CENTER, Align.CENTER, Align.MAX))
+                feet.append(pl * Pos(0, 0, 0.5) * dome)
+    rf = Compound(feet); rf.color = Color(0.15, 0.15, 0.15)
+    rf.label = 'RubberFeet_ref_D10' if STAGE in ('step5', 'step6') else 'RubberFeet_3M_CS101_D7.9x2.2'
     extra.append(rf)
 asm =Compound(label=f'ACUITY47_{STAGE}', children=[
     top, bot, pcb, plate, fly,
