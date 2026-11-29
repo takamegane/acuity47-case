@@ -8,6 +8,9 @@ from build123d import *
 ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
 STAGE = sys.argv[2] if len(sys.argv) > 2 else 'step1'
 DESK = len(sys.argv) > 3 and sys.argv[3] == 'desk'
+# ⑩以降：ネジをウィルコの実物の寸法にする（本人決定 2026-11-29。寸法は wilco.jp の商品ページの表による）
+#   M2なべ小ねじ U-0205／U-0210：頭 φ3.5×高さ1.3。M3皿小ねじ UF-0305：頭 φ6×高さ1.75（角度はページに記載なし。90°と仮定＝推測）
+REAL_SCREWS = STAGE in ('step10',)
 
 SW_SHOULDER = 16.985        # スイッチの軸の肩（キーキャップが乗る高さ）
 STAB_SHOULDER = 17.1005     # スタビライザー（モデル）の軸の肩。STEP実測
@@ -118,28 +121,32 @@ stab = Compound(label='Stabilizer_2U', children=stab_parts)
 
 # タブのネジ・ワッシャー：それぞれ1つのコンポーネント（8個の形状を1部品にまとめる）
 holes = [(x, y) for y in (-41.1, 41.1) for x in (-95.25, -38.1, 38.1, 95.25)]
-screws = Compound([Cylinder(1.9, 2.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, y, 9.1)))
+_th_r, _th_h = (1.75, 1.3) if REAL_SCREWS else (1.9, 2.0)      # ⑩：ウィルコ U-0205（M2×5 なべ）
+screws = Compound([Cylinder(_th_r, _th_h, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, y, 9.1)))
                    .fuse(Cylinder(1.0, 5.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, 9.1)))) for x, y in holes])
-screws.label = 'TabScrews_M2x5'; screws.color = Color(0.3, 0.3, 0.3)
+screws.label = 'TabScrews_M2x5_pan_U0205' if REAL_SCREWS else 'TabScrews_M2x5'; screws.color = Color(0.3, 0.3, 0.3)
 washers = Compound([(Cylinder(2.5, 0.5, align=(Align.CENTER, Align.CENTER, Align.MIN)) - Cylinder(1.1, 0.5, align=(Align.CENTER, Align.CENTER, Align.MIN))).moved(Location((x, y, 10.6))) for x, y in holes])
 washers.label = 'NylonWashers_0.5'; washers.color = Color(0.95, 0.85, 1.0)
 
 extra = []
 if FLY_DZ:
     # Fly固定ネジ（参考）：M2ボタンボルト（頭 φ3.5×高さ1.1と仮定）×5、2本で1部品
-    fs = Compound([Cylinder(1.75, 1.1, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, 33.722, 0.095)))
+    _fh = 1.3 if REAL_SCREWS else 1.1                            # ⑩：ウィルコ U-0205（M2×5 なべ、頭 φ3.5×1.3）
+    fs = Compound([Cylinder(1.75, _fh, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, 33.722, 0.095)))
                    .fuse(Cylinder(1.0, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, 33.722, 0.095)))) for x in (-9.5, 9.5)])
-    fs.label = 'FlyScrews_M2x5_button'; fs.color = Color(0.3, 0.3, 0.3)
+    fs.label = 'FlyScrews_M2x5_pan_U0205' if REAL_SCREWS else 'FlyScrews_M2x5_button'; fs.color = Color(0.3, 0.3, 0.3)
     extra.append(fs)
 if STAGE not in ('step1', 'step2', 'step4'):
     # ⑤以降：ケースを留めるネジ（参考）。鍋ネジ（頭 φ4.0×高さ1.6）、ネジ先 z'=10.6、軸はプレートに垂直
     #   手前 M2×10（座面 z'=0.6）、奥 M2×16（座面 z'=-5.4）。手前4本・奥4本でそれぞれ1部品
     for y, L, lab in ((-42.6, 10.0, 'CaseScrews_M2x10_front'), (42.6, 16.0, 'CaseScrews_M2x16_back')):
         seat = 10.6 - L
-        cs = Compound([Cylinder(2.0, 1.6, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, y, seat)))
+        # ⑩：手前はウィルコ U-0210（なべ φ3.5×1.3）。奥のM2×16はウィルコにないため別の店で買う（本人決定）→ 頭は条件の上限に近い φ4.0×1.6 のまま（仮）
+        _cr, _ch = (1.75, 1.3) if (REAL_SCREWS and L == 10.0) else (2.0, 1.6)
+        cs = Compound([Cylinder(_cr, _ch, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((x, y, seat)))
                        .fuse(Cylinder(1.0, L, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((x, y, seat))))
                        for x in (-114.8, -25.0, 25.0, 114.8)])
-        cs.label = lab; cs.color = Color(0.3, 0.3, 0.3)
+        cs.label = (lab + '_pan_U0210' if (REAL_SCREWS and L == 10.0) else lab); cs.color = Color(0.3, 0.3, 0.3)
         extra.append(cs)
     # ゴム足（参考）：⑤⑥は⌀10・厚さ2.0（座繰り0.5に入り、底面から1.5出る）と仮定。⑦以降は下のドーム形。底面に垂直、中心 X±108.7・Y±36.5
     import math as _m
@@ -172,15 +179,24 @@ if os.path.exists(_wf):
     _s7, _c7 = _mm.sin(_mm.radians(7)), _mm.cos(_mm.radians(7))
     _zb = lambda y: -1.0 - _mm.tan(_mm.radians(7)) * (y + 46.6)
     _wy = lambda yb, z: yb + ((z - _zb(yb)) / _c7) * _s7
-    _o = (7.4 if STAGE == 'step9' else 0.0) * _c7          # ⑨：ウェイトを底面に沿って奥へ7.4
+    _o = (7.4 if STAGE in ('step9', 'step10') else 0.0) * _c7          # ⑨：ウェイトを底面に沿って奥へ7.4
     _yc = (_wy(_o - 31.3 / 2 * _c7, 1.0) + _wy(_o + 31.3 / 2 * _c7, -1.495)) / 2
     _ws = []
     for _x in (-93.5, 93.5):
         for _y in (_yc - 9.5, _yc + 9.5):
-            _h = Cone(0, 3.35, 3.35, align=(Align.CENTER, Align.CENTER, Align.MAX)) & Cylinder(3.35, 3.35, align=(Align.CENTER, Align.CENTER, Align.MAX))
-            _h = _h.fuse(Cylinder(1.5, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX))) & Cylinder(3.35, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX))
-            _ws.append(_h.moved(Location((_x, _y, 1.0))))
-    _wsc = Compound(_ws); _wsc.label = 'WeightScrews_M3x5_flat'; _wsc.color = Color(0.3, 0.3, 0.3)
+            if REAL_SCREWS:
+                # ⑩：ウィルコ UF-0305（頭 φ6×高さ1.75）。90°の円すいなら φ6→φ3 の高さは1.5なので、上に高さ0.25の円筒の縁があると考える（推測）
+                #   ウェイトの皿（φ6.7・90°、上の面 z'1.0）では、φ6 の所が z'0.65 → 頭の上の面は z'0.9（0.1沈む）。長さ5は頭を含む
+                _top = 1.0 - 0.35 + 0.25
+                _h = Cylinder(3.0, 0.25, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((0, 0, 0.25)))
+                _h = _h.fuse(Cone(1.5, 3.0, 1.5, align=(Align.CENTER, Align.CENTER, Align.MAX)))
+                _h = _h.fuse(Cylinder(1.5, 5.0 - 0.25, align=(Align.CENTER, Align.CENTER, Align.MAX)))
+                _ws.append(_h.moved(Location((_x, _y, _top - 0.25))))
+            else:
+                _h = Cone(0, 3.35, 3.35, align=(Align.CENTER, Align.CENTER, Align.MAX)) & Cylinder(3.35, 3.35, align=(Align.CENTER, Align.CENTER, Align.MAX))
+                _h = _h.fuse(Cylinder(1.5, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX))) & Cylinder(3.35, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX))
+                _ws.append(_h.moved(Location((_x, _y, 1.0))))
+    _wsc = Compound(_ws); _wsc.label = 'WeightScrews_M3x5_flat_UF0305' if REAL_SCREWS else 'WeightScrews_M3x5_flat'; _wsc.color = Color(0.3, 0.3, 0.3)
     extra.append(_wsc)
 asm =Compound(label=f'ACUITY47_{STAGE}', children=[
     top, bot, pcb, plate, fly,
