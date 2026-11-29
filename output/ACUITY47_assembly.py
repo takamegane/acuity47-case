@@ -10,7 +10,8 @@ STAGE = sys.argv[2] if len(sys.argv) > 2 else 'step1'
 DESK = len(sys.argv) > 3 and sys.argv[3] == 'desk'
 # ⑩以降：ネジをウィルコの実物の寸法にする（本人決定 2026-11-29。寸法は wilco.jp の商品ページの表による）
 #   M2なべ小ねじ U-0205／U-0210：頭 φ3.5×高さ1.3。M3皿小ねじ UF-0305：頭 φ6×高さ1.75（角度はページに記載なし。90°と仮定＝推測）
-REAL_SCREWS = STAGE in ('step10',)
+REAL_SCREWS = STAGE in ('step10', 'step11', 'step12')
+W_SCREW_L = 4.0 if STAGE in ('step11', 'step12') else 5.0     # ⑪：ウェイトのネジ M3×5 → M3×4（ウィルコ UF-0304）
 
 SW_SHOULDER = 16.985        # スイッチの軸の肩（キーキャップが乗る高さ）
 STAB_SHOULDER = 17.1005     # スタビライザー（モデル）の軸の肩。STEP実測
@@ -173,13 +174,13 @@ if os.path.exists(_wf):
     # ⑧以降：ウェイト（ステンレス、床をくり抜いた窓に入り、左右の耳をケースの棚にM3皿ネジ4本で留める）
     _w = import_step(_wf); _w.label = 'Weight_SUS'; _w.color = Color(0.62, 0.64, 0.66)
     extra.append(_w)
-    # ウェイトを留めるネジ（参考）：M3×5 皿ネジ（頭 φ6.7・90°と仮定＝推測）、頭の上の面が z'1.0、軸はプレートに垂直
-    #   位置は output/ACUITY47_step8.py と同じ計算（X±93.5、Y＝棚の前後の中心±9.5 → -8.705／10.295）
+    # ウェイトを留めるネジ（参考）：M3 皿ネジ、軸はプレートに垂直
+    #   位置は output/ACUITY47_step8.py〜step11.py と同じ計算（X±93.5、Y＝棚の前後の中心±9.5。⑧ -8.705／10.295、⑨以降 -1.249／17.751）
     import math as _mm
     _s7, _c7 = _mm.sin(_mm.radians(7)), _mm.cos(_mm.radians(7))
     _zb = lambda y: -1.0 - _mm.tan(_mm.radians(7)) * (y + 46.6)
     _wy = lambda yb, z: yb + ((z - _zb(yb)) / _c7) * _s7
-    _o = (7.4 if STAGE in ('step9', 'step10') else 0.0) * _c7          # ⑨：ウェイトを底面に沿って奥へ7.4
+    _o = (7.4 if STAGE in ('step9', 'step10', 'step11', 'step12') else 0.0) * _c7          # ⑨：ウェイトを底面に沿って奥へ7.4
     _yc = (_wy(_o - 31.3 / 2 * _c7, 1.0) + _wy(_o + 31.3 / 2 * _c7, -1.495)) / 2
     _ws = []
     for _x in (-93.5, 93.5):
@@ -190,13 +191,13 @@ if os.path.exists(_wf):
                 _top = 1.0 - 0.35 + 0.25
                 _h = Cylinder(3.0, 0.25, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((0, 0, 0.25)))
                 _h = _h.fuse(Cone(1.5, 3.0, 1.5, align=(Align.CENTER, Align.CENTER, Align.MAX)))
-                _h = _h.fuse(Cylinder(1.5, 5.0 - 0.25, align=(Align.CENTER, Align.CENTER, Align.MAX)))
+                _h = _h.fuse(Cylinder(1.5, W_SCREW_L - 0.25, align=(Align.CENTER, Align.CENTER, Align.MAX)))
                 _ws.append(_h.moved(Location((_x, _y, _top - 0.25))))
             else:
                 _h = Cone(0, 3.35, 3.35, align=(Align.CENTER, Align.CENTER, Align.MAX)) & Cylinder(3.35, 3.35, align=(Align.CENTER, Align.CENTER, Align.MAX))
                 _h = _h.fuse(Cylinder(1.5, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX))) & Cylinder(3.35, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX))
                 _ws.append(_h.moved(Location((_x, _y, 1.0))))
-    _wsc = Compound(_ws); _wsc.label = 'WeightScrews_M3x5_flat_UF0305' if REAL_SCREWS else 'WeightScrews_M3x5_flat'; _wsc.color = Color(0.3, 0.3, 0.3)
+    _wsc = Compound(_ws); _wsc.label = ('WeightScrews_M3x4_flat_UF0304' if W_SCREW_L == 4.0 else 'WeightScrews_M3x5_flat_UF0305') if REAL_SCREWS else 'WeightScrews_M3x5_flat'; _wsc.color = Color(0.3, 0.3, 0.3)
     extra.append(_wsc)
 asm =Compound(label=f'ACUITY47_{STAGE}', children=[
     top, bot, pcb, plate, fly,
