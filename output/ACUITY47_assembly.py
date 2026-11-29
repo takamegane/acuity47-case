@@ -160,6 +160,28 @@ if STAGE not in ('step1', 'step2', 'step4'):
     rf = Compound(feet); rf.color = Color(0.15, 0.15, 0.15)
     rf.label = 'RubberFeet_ref_D10' if STAGE in ('step5', 'step6') else 'RubberFeet_3M_CS101_D7.9x2.2'
     extra.append(rf)
+import os
+_wf = f'{ROOT}/output/ACUITY47_{STAGE}_weight.step'
+if os.path.exists(_wf):
+    # ⑧以降：ウェイト（ステンレス、床をくり抜いた窓に入り、左右の耳をケースの棚にM3皿ネジ4本で留める）
+    _w = import_step(_wf); _w.label = 'Weight_SUS'; _w.color = Color(0.62, 0.64, 0.66)
+    extra.append(_w)
+    # ウェイトを留めるネジ（参考）：M3×5 皿ネジ（頭 φ6.7・90°と仮定＝推測）、頭の上の面が z'1.0、軸はプレートに垂直
+    #   位置は output/ACUITY47_step8.py と同じ計算（X±93.5、Y＝棚の前後の中心±9.5 → -8.705／10.295）
+    import math as _mm
+    _s7, _c7 = _mm.sin(_mm.radians(7)), _mm.cos(_mm.radians(7))
+    _zb = lambda y: -1.0 - _mm.tan(_mm.radians(7)) * (y + 46.6)
+    _wy = lambda yb, z: yb + ((z - _zb(yb)) / _c7) * _s7
+    _o = (7.4 if STAGE == 'step9' else 0.0) * _c7          # ⑨：ウェイトを底面に沿って奥へ7.4
+    _yc = (_wy(_o - 31.3 / 2 * _c7, 1.0) + _wy(_o + 31.3 / 2 * _c7, -1.495)) / 2
+    _ws = []
+    for _x in (-93.5, 93.5):
+        for _y in (_yc - 9.5, _yc + 9.5):
+            _h = Cone(0, 3.35, 3.35, align=(Align.CENTER, Align.CENTER, Align.MAX)) & Cylinder(3.35, 3.35, align=(Align.CENTER, Align.CENTER, Align.MAX))
+            _h = _h.fuse(Cylinder(1.5, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX))) & Cylinder(3.35, 5.0, align=(Align.CENTER, Align.CENTER, Align.MAX))
+            _ws.append(_h.moved(Location((_x, _y, 1.0))))
+    _wsc = Compound(_ws); _wsc.label = 'WeightScrews_M3x5_flat'; _wsc.color = Color(0.3, 0.3, 0.3)
+    extra.append(_wsc)
 asm =Compound(label=f'ACUITY47_{STAGE}', children=[
     top, bot, pcb, plate, fly,
     Compound(label='Switches', children=switches),
