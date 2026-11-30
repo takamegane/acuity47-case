@@ -1,16 +1,16 @@
-# ACUITY47 JLCCNC 発注用データ（2026-11-30、step12）
+# ACUITY47 JLCCNC 発注用データ（2026-11-30、step13）
 
-元のデータは `output/` にあり、ここにあるのはそのコピー。形は各部品のSTEPが正で、図面はネジ・公差・材質・注記を指示する。図面の注記「同じ名前のSTEPが正」に合わせて、STEPとPDFは同じ名前にしてある。
+元のデータは `output/` にあり、ここにあるのはそのコピー。step13＝step12 に、窓の底面側の縁 C0.8 とウェイトのくぼみ1.0（裏面を底面から1.0引っ込める）を加えた形（本人決定 2026-11-30）。形は各部品のSTEPが正で、図面はネジ・公差・材質・注記を指示する。図面の注記「同じ名前のSTEPが正」に合わせて、STEPとPDFは同じ名前にしてある。
 
 | フォルダ | 部品 | 材質 | 仕上げ | 数 | アップロードするファイル |
 |---|---|---|---|---|---|
-| `1_top` | トップケース | アルミ 6061-T6 | 削ったまま（アルマイトなし） | 1 | `ACUITY47_step12_top.step` ＋ `ACUITY47_step12_top.pdf` |
-| `2_bottom` | ボトムケース | アルミ 6061-T6 | 削ったまま（アルマイトなし） | 1 | `ACUITY47_step12_bottom.step` ＋ `ACUITY47_step12_bottom.pdf` |
-| `3_weight_SUS304` | ウェイト（ステンレス版） | ステンレス SUS304 | 削ったまま | 1 | `ACUITY47_step12_weight.step` ＋ `ACUITY47_step12_weight.pdf` |
-| `4_weight_brass_H59` | ウェイト（真鍮版） | 真鍮 H59 | 削ったまま | 1 | `ACUITY47_step12_weight.step` ＋ `ACUITY47_step12_weight_brass_H59_drawing.pdf` |
+| `1_top` | トップケース | アルミ 6061-T6 | 削ったまま（アルマイトなし） | 1 | `ACUITY47_step13_top.step` ＋ `ACUITY47_step13_top.pdf` |
+| `2_bottom` | ボトムケース | アルミ 6061-T6 | 削ったまま（アルマイトなし） | 1 | `ACUITY47_step13_bottom.step` ＋ `ACUITY47_step13_bottom.pdf` |
+| `3_weight_SUS304` | ウェイト（ステンレス版） | ステンレス SUS304 | 削ったまま | 1 | `ACUITY47_step13_weight.step` ＋ `ACUITY47_step13_weight.pdf` |
+| `4_weight_brass_H59` | ウェイト（真鍮版） | 真鍮 H59 | 削ったまま | 1 | `ACUITY47_step13_weight.step` ＋ `ACUITY47_step13_weight_brass_H59_drawing.pdf` |
 
 - ウェイトは、SUS304と真鍮H59の両方を見積もり、両方を注文するか、見積もりによってどちらか一方を注文する（本人決定 2026-11-30）。STEPは2つとも同じもの。
-- `ACUITY47_step12_drawings.pdf` は、1〜3の図面を1つにまとめたもの（A3・3枚。中身は各フォルダのPDFと同じ）。
+- `ACUITY47_step13_drawings.pdf` は、1〜3の図面を1つにまとめたもの（A3・3枚。中身は各フォルダのPDFと同じ）。
 - ネジ穴（タップ）：
   - トップ：M2 16か所（ケースを留めるネジ8か所、プレートを留めるネジ8か所）
   - ボトム：M3 4か所（ウェイト用）、M2 2か所（Fly用）

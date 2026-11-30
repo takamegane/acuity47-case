@@ -10,8 +10,8 @@ STAGE = sys.argv[2] if len(sys.argv) > 2 else 'step1'
 DESK = len(sys.argv) > 3 and sys.argv[3] == 'desk'
 # ⑩以降：ネジをウィルコの実物の寸法にする（本人決定 2026-11-29。寸法は wilco.jp の商品ページの表による）
 #   M2なべ小ねじ U-0205／U-0210：頭 φ3.5×高さ1.3。M3皿小ねじ UF-0305：頭 φ6×高さ1.75（角度はページに記載なし。90°と仮定＝推測）
-REAL_SCREWS = STAGE in ('step10', 'step11', 'step12')
-W_SCREW_L = 4.0 if STAGE in ('step11', 'step12') else 5.0     # ⑪：ウェイトのネジ M3×5 → M3×4（ウィルコ UF-0304）
+REAL_SCREWS = STAGE in ('step10', 'step11', 'step12', 'step13')
+W_SCREW_L = 4.0 if STAGE in ('step11', 'step12', 'step13') else 5.0     # ⑪：ウェイトのネジ M3×5 → M3×4（ウィルコ UF-0304）
 
 SW_SHOULDER = 16.985        # スイッチの軸の肩（キーキャップが乗る高さ）
 STAB_SHOULDER = 17.1005     # スタビライザー（モデル）の軸の肩。STEP実測
@@ -180,7 +180,7 @@ if os.path.exists(_wf):
     _s7, _c7 = _mm.sin(_mm.radians(7)), _mm.cos(_mm.radians(7))
     _zb = lambda y: -1.0 - _mm.tan(_mm.radians(7)) * (y + 46.6)
     _wy = lambda yb, z: yb + ((z - _zb(yb)) / _c7) * _s7
-    _o = (7.4 if STAGE in ('step9', 'step10', 'step11', 'step12') else 0.0) * _c7          # ⑨：ウェイトを底面に沿って奥へ7.4
+    _o = (7.4 if STAGE in ('step9', 'step10', 'step11', 'step12', 'step13') else 0.0) * _c7          # ⑨：ウェイトを底面に沿って奥へ7.4
     _yc = (_wy(_o - 31.3 / 2 * _c7, 1.0) + _wy(_o + 31.3 / 2 * _c7, -1.495)) / 2
     _ws = []
     for _x in (-93.5, 93.5):

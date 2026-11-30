@@ -6,11 +6,11 @@
 
 ## ★現在の状況（2026-11-30時点。まずここを読むこと）
 
-- **モデリング①〜⑫は完了**。提出版は **step12**（`output/ACUITY47_step12.py`）。形は⑪（`output/ACUITY47_step11.py`。⑩までの再確認で見つかった問題を、本人の指示「最もよい方法で最後まで作る」によりClaudeの判断で直したもの）と同じ。⑫は仕様書にもとづく再確認を反映し、図面と報告書を直した版。
+- **モデリング①〜⑬は完了**。提出版は **step13**（`output/ACUITY47_step13.py`。⑫に、窓の底面側の縁C0.8とウェイトのくぼみ1.0を加えたもの＝本人決定 2026-11-30）。⑫の形は⑪（`output/ACUITY47_step11.py`。⑩までの再確認で見つかった問題を、本人の指示「最もよい方法で最後まで作る」によりClaudeの判断で直したもの）と同じ。⑫は仕様書にもとづく再確認を反映し、図面と報告書を直した版。
 - 成果物（§6の6）：
-  - 部品ごとのSTEP：`output/ACUITY47_step12_top.step`、`_bottom.step`、`_weight.step`
-  - 組立STEP：`output/ACUITY47_step12_assembly.step`（机に置いた向き：`_assembly_desk.step`）
-  - 2D図面（JLCCNC用、英語、A3・3枚）：`output/ACUITY47_step12_drawings.pdf`（作図：`output/ACUITY47_step12_図面.py`）
+  - 部品ごとのSTEP：`output/ACUITY47_step13_top.step`、`_bottom.step`、`_weight.step`（発注用にまとめたもの：`output/発注用_JLCCNC/`、3Dプリント試作用：`output/3Dprinter/`）
+  - 組立STEP：`output/ACUITY47_step13_assembly.step`（机に置いた向き：`_assembly_desk.step`）
+  - 2D図面（JLCCNC用、英語、A3・3枚）：`output/ACUITY47_step13_drawings.pdf`（作図：`output/ACUITY47_step13_図面.py`）。真鍮版のウェイト：`output/ACUITY47_step13_weight_brass_H59_drawing.pdf`
   - 寸法・干渉チェックの報告：**`docs/Claude報告_02_最終報告.md`**（§6が仕様書にもとづく再確認）
 - 決定内容は `docs/基本要件_v1.5.md` に反映済み（⑪の変更は§9・§10-2・§11）。①〜⑪の段階のデータはそのまま残している。
 - 本人決定（2026-11-30）：スイッチは Cherry MX2A Black。ウェイトは SUS304 と真鍮（JLCCNCで選べるのはH59）の両方を見積もり、両方を注文するか見積もりによって片方を注文する。force break mod は必要に応じて行う（基本要件 §5・§11）。
