@@ -11,7 +11,7 @@ TMP = os.path.join(os.path.dirname(OUTPNG), '_tmpBZ'); os.makedirs(TMP, exist_ok
 VARS = [('6,7', 'L/R 6.0  F/B 7.0 (main)'), ('5.5,6.5', 'L/R 5.5  F/B 6.5'), ('5,8', 'L/R 5.0  F/B 8.0'), ('4,8', 'L/R 4.0  F/B 8.0')]
 asm = import_step(f'{ROOT}/output/ACUITY47_step13_assembly.step')
 caps0 = [ch for ch in asm.children if ch.label == 'Keycaps'][0].moved(Location((0, 0, -16.6)))
-T = math.radians(7); HF = 15.6 / math.cos(T) + 2.0
+T = math.radians(7)
 def colored(m):
     m = m.compute_normals(cell_normals=True, point_normals=False, auto_orient_normals=True)
     n = m.cell_data['Normals']; col = np.tile(np.array([175, 185, 192], dtype=np.uint8), (m.n_cells, 1))
@@ -26,7 +26,7 @@ for bz, lab in VARS:
     out = subprocess.run([sys.executable, f'{ROOT}/new_case/envoy40/envoy40.py', d], env=dict(os.environ, ENVOY40_BZ=bz), capture_output=True, text=True).stdout
     mw = re.search(r'min wall .*?: ([\d.]+)', out).group(1)
     case = import_step(os.path.join(d, 'envoy40_case.step')); bb = case.bounding_box(); D = bb.size.Y
-    HB = HF + D * math.tan(T)
+    HB = bb.max.Z   # 奥の上の縁の高さ（ケースの bbox から）
     TOP = Plane(origin=(0, 0, (HF + HB) / 2), x_dir=(1, 0, 0), z_dir=(0, -math.sin(T), math.cos(T)))
     pc = os.path.join(d, 'c.stl'); export_stl(case, pc, tolerance=0.01, angular_tolerance=0.1)
     pk = os.path.join(d, 'k.stl'); export_stl(Compound(caps0.moved(TOP.location).solids()), pk, tolerance=0.03, angular_tolerance=0.2)

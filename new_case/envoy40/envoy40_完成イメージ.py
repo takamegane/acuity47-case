@@ -10,7 +10,7 @@ ROOT, OUTPNG = sys.argv[1], sys.argv[2]
 TMP = os.path.join(os.path.dirname(OUTPNG), '_tmpF'); os.makedirs(TMP, exist_ok=True)
 case = import_step(f'{ROOT}/new_case/envoy40/envoy40_case.step')
 bb = case.bounding_box(); D = bb.size.Y
-T = math.radians(7); HF = 15.6 / math.cos(T) + 2.0; HB = HF + D * math.tan(T)
+T = math.radians(7); HB = case.bounding_box().max.Z; HF = HB - D * math.tan(T)   # 高さはケースの bbox から求める（床の深さが変わっても合うように）
 TOP = Plane(origin=(0, 0, (HF + HB) / 2), x_dir=(1, 0, 0), z_dir=(0, -math.sin(T), math.cos(T)))
 asm = import_step(f'{ROOT}/output/ACUITY47_step13_assembly.step')
 caps = [ch for ch in asm.children if ch.label == 'Keycaps'][0].moved(Location((0, 0, -16.6))).moved(TOP.location)

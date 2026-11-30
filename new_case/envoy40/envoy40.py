@@ -31,7 +31,17 @@ if os.environ.get('ENVOY40_BZ'):                # 比較用：ENVOY40_BZ="左右
 W, D = GRID_W + 2 * BZ_SIDE, GRID_D + 2 * BZ_FB  # 240.6 × 90.2
 OPEN_W, OPEN_D, OPEN_R = 229.6, 77.2, 1.5     # 内径（ベースと同じ。キーの並び＋1、内の角 R1.5）
 TILT = 7.0                                     # 上面の傾き［°］（本人決定：ベースと同じ）
-CAV_DEPTH = 15.6                               # 上の縁から床の上面まで（上面に垂直。ベースと同じ）
+CAV_DEPTH = 16.1                               # 上の縁から床の上面まで（上面に垂直）。【本人決定 2026-11-30】ベースの 15.6 から 1.0 深く（床の上面 z'1.0 → 0.0）。【本人決定 2026-11-30】さらに 0.5 浅く 16.1（床の上面 z'0.5。スナップの足の底 z'1.0 と 0.5。万一当たれば足を少し切って対応＝本人）。
+                                               # PCB スナップの脚の底（z'1.0）と床の間に、打鍵で沈む分のすき間 1.0 を作るため（ケースを高くして床を下げる）
+# マウントポスト（【本人決定 2026-11-30】PCB スナップを載せる。bakeneko60 を参考）：PCB の切り欠き8か所（手前・奥 X±38.1・±95.25）
+#   形：PCB の切り欠きを内側へ 0.4 ずらした形。切り欠きは奥が丸い U 字（KiCad の基板外形：幅 5.84、奥の円弧 半径 約3.358・中心は PCB の縁から外へ 0.853、深さ 2.5）
+#       → ポストは幅 5.04（片側 0.4）、先は半径 2.958 の円弧（切り欠きの奥と 0.4）、手前・奥の内壁から内側へ 約3.13
+#   上面 z'5.6：スナップの中央の上の部分の下面（＝PCB の上面の高さ。bakeneko60 と同じ）。PCB はスナップの溝につり下がり、スナップの中央がポストに乗る
+#   （はじめ 四角・上面 z'6.0 で作ったが、干渉チェックでスナップに 0.4・PCB の切り欠きの丸みに当たったので直した）
+POST_X = (-95.25, -38.1, 38.1, 95.25); POST_TOP = 5.6
+NOTCH_HW, NOTCH_R, NOTCH_CY, POST_CLR = 2.92, 3.358, 38.428, 0.4   # 切り欠きの半幅・円弧の半径・円弧の中心の Y（PCB 中心から）・すき間
+POST_R, POST_IN = 2.864, 0.161   # ポストの円の半径と、円の中心の内壁からの距離（17-7 v2 から実測。本人の指示 2026-11-30 で 17-7 の形に合わせた）
+POST_FIL = 1.5   # ポストと壁の入隅の R（本人決定 2026-11-30。⌀3 の刃物＝空洞の角 R1.5 と同じ）。スナップの脚の内側はポストの側面から 0.997：R1.0 で 0.13、R0.8 で 0.28、R1.5 で 0.006（実測）
 FLOOR_FRONT = 2.0                              # 床の厚さ（手前の外の端で。ベースの決まり）
 H_FRONT = CAV_DEPTH / math.cos(math.radians(TILT)) + FLOOR_FRONT
 H_BACK = H_FRONT + D * math.tan(math.radians(TILT))
@@ -66,6 +76,20 @@ bf = [f for f in case.faces() if f.normal_at().Z < -0.999 and abs(f.center().Z) 
 case = chamfer([e for e in bf.outer_wire().edges() if e.center().Y > D / 2 - 15 and abs(e.tangent_at(0.5).X) > 0.99], BEV_B)   # 奥（45°）
 env = case                                     # 外形（空洞を掘る前）
 case = case - extrude(TOP * Pos(0, 0, 1.0) * RectangleRounded(OPEN_W, OPEN_D, OPEN_R), -(CAV_DEPTH + 1.0))   # 中の空洞（上は開いている）
+# マウントポスト（上面の座標：z_local＝z'−16.6。床 z'0.0 の 0.1 下から上面 z'6.0 まで。壁へ 0.1 食い込ませてつなぐ）
+h = POST_TOP - (16.6 - CAV_DEPTH) + 0.1
+for px in POST_X:
+    for sy in (-1, 1):
+        # 形は 17-7 v2（本人の実績。支給/17-7_v2.step から実測）に合わせる（本人の指示 2026-11-30「形は17-7に合わせてください」）：
+        #   半径 POST_R の円（中心は内壁から POST_IN 内）を、R POST_FIL のフィレットで直接壁につなげる。まっすぐな側面はない
+        cy = sy * (OPEN_D / 2 - POST_IN)
+        sk = Pos(px, cy) * Circle(POST_R) + Pos(px, sy * (OPEN_D / 2 + 0.05)) * Rectangle(2 * POST_R + 2 * POST_FIL + 4, 0.1)   # 壁の中の帯（入隅の頂点を作るため）
+        sk = sk & Pos(px, sy * (OPEN_D / 2 + 0.1) / 2) * Rectangle(40, OPEN_D / 2 + 0.1)   # 円の壁の外へはみ出す分を落とす
+        xw = math.sqrt(POST_R ** 2 - POST_IN ** 2)
+        vs = [v for v in sk.vertices() if abs(abs(v.Y) - OPEN_D / 2) < 1e-3 and abs(abs(v.X - px) - xw) < 1e-3]
+        assert len(vs) == 2, len(vs)
+        sk = fillet(vs, POST_FIL)
+        case = case + extrude(TOP * Pos(0, 0, (POST_TOP - 16.6) - h) * sk, h)
 # 奥の飾りの帯は、本人の指示（2026-11-30「背面の色が変わっている部分もなくしてください」）でなくした。奥の面は平ら
 # USB の口（奥の面の中央。高さは前のまま z9.5＝斜めの上の縁の少し上。見た目だけで、空洞にはつながっていない。Fly の位置が決まったら直す）
 z_usb = Z_USB
@@ -83,6 +107,7 @@ export_step(asm, os.path.join(OUT, 'envoy40_assembly.step'))
 print(f'outer {W:.1f} x {D:.1f}, height front {H_FRONT:.2f} / back {H_BACK:.2f}, top tilt {TILT} deg, bevel front {BEV_F} / back {BEV_B} (45 deg)')
 print(f'case valid {case.is_valid} solids {len(case.solids())} vol {case.volume:.0f}')
 print(f'usb center z {z_usb:.2f}, front vertical face above bevel {H_FRONT - BEV_F:.2f}')
+print(f'posts: {len(POST_X) * 2} x  R{POST_R} (17-7 shape) + fillet R{POST_FIL}, reach {POST_R + POST_IN:.3f} top z\'{POST_TOP}; floor z\'{16.6 - CAV_DEPTH:.1f}')
 print(f'floor top z: front edge of cavity {z_floor(-OPEN_D / 2):.2f}, back {z_floor(OPEN_D / 2):.2f}; floor at outer front (extended) {z_floor(-D / 2):.2f}')
 # 一番薄い所：空洞（上の開口から床まで）と、ケースの外（外の面・斜めの面・底面）の最短距離
 cav = extrude(TOP * Pos(0, 0, -0.01) * RectangleRounded(OPEN_W, OPEN_D, OPEN_R), -(CAV_DEPTH - 0.01))
