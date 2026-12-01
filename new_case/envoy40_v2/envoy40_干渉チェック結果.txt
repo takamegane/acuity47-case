@@ -1,0 +1,20 @@
+Switches         Keycaps          overlap   432.9820  min gap 0.0000
+Case             PCBsnap_x8       overlap    17.0175  min gap 0.0000
+PCB_v1           Switches         overlap    16.5775  min gap 0.0000
+PCB_v1           PCBsnap_x8       overlap    11.1756  min gap 0.0000
+Keycaps          Stabilizer_2U    overlap     5.0301  min gap 0.0000
+PCB_v1           Stabilizer_2U    overlap     0.1227  min gap 0.0000
+Switches         Plate_no_tabs    overlap     0.0000  min gap 0.0000
+Plate_no_tabs    PCBsnap_x8       overlap     0.0000  min gap 0.0000
+Stabilizer_2U    Plate_no_tabs    overlap     0.0000  min gap 0.0000
+Switches         PCBsnap_x8       overlap     0.0000  min gap 0.3303
+Switches         Stabilizer_2U    overlap     0.0000  min gap 0.4249
+Case             PCB_v1           overlap     0.0000  min gap 0.4992
+Case             Plate_no_tabs    overlap     0.0000  min gap 0.5000
+Case             Stabilizer_2U    overlap     0.0000  min gap 0.5400
+Case             Keycaps          overlap     0.0000  min gap 0.9129
+Case             Switches         overlap     0.0000  min gap 1.5575
+PCB_v1           Plate_no_tabs    overlap     0.0000  min gap 3.5000
+Keycaps          Plate_no_tabs    overlap     0.0000  min gap 5.3850
+PCB_v1           Keycaps          overlap     0.0000  min gap 10.3850
+time 302s
