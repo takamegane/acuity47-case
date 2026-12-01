@@ -1,12 +1,12 @@
 # envoy40 の左右の斜めの比較・その2：今（h12 一定）と、上の縁から帯を残して下を全部斜めにする案（envoy40_左右の斜め2_形.py）
 #   色：左右の斜め＝オレンジ（垂直な面から切り替わる所から下）、手前・奥の斜め＝青、それ以外＝灰色（本人の依頼 2026-11-30）
-#   使い方：python new_case/envoy40_v2/envoy40_左右の斜め2_比較.py <リポジトリのルート> <出力png>
+#   使い方：python new_case/myopia40/envoy40_左右の斜め2_比較.py <リポジトリのルート> <出力png>
 import sys, os, shutil, importlib.util
 import pyvista as pv
 from build123d import *
 ROOT, OUTPNG = sys.argv[1], sys.argv[2]
 TMP = os.path.join(os.path.dirname(OUTPNG), '_tmpS2'); os.makedirs(TMP, exist_ok=True)
-spec = importlib.util.spec_from_file_location('s2', f'{ROOT}/new_case/envoy40_v2/envoy40_左右の斜め2_形.py'); s2 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s2)
+spec = importlib.util.spec_from_file_location('s2', f'{ROOT}/new_case/myopia40/envoy40_左右の斜め2_形.py'); s2 = importlib.util.module_from_spec(spec); spec.loader.exec_module(s2)
 import numpy as np
 def colored(m):
     # 面の向きで色分け：左右の斜め＝オレンジ、手前・奥の斜め＝青、それ以外＝明るい灰色
@@ -19,7 +19,7 @@ def colored(m):
     col[side] = (235, 120, 40); col[fb] = (70, 130, 200)
     mm.cell_data['face'] = col
     return mm
-cases = [('Now: side h12 (const)', import_step(f'{ROOT}/new_case/envoy40_v2/envoy40_case.step')),
+cases = [('Now: side h12 (const)', import_step(f'{ROOT}/new_case/myopia40/envoy40_case.step')),
          ('Band 3 + 74 deg', s2.make(3, 74)[0]), ('Band 4 + 76 deg', s2.make(4, 76)[0])]
 PH = f'{ROOT}/new_case/参考_Envoy/写真'
 views = [((0.75, 0.9, -0.9), 1.1), ((0.55, 1.0, 0.45), 1.15), ((1.0, 0.0, 0.0), 2.0)]   # 裏返した右奥の角（envoy_18 に近い）／右奥の上から（envoy_16）／右の端から真横

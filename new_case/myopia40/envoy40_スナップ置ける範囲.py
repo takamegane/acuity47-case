@@ -1,5 +1,5 @@
-# envoy40：PCB スナップ（支給 new_case/envoy40_v2/支給/PCBsnap.step）を PCB の縁のどこに付けられるか（2026-11-30）
-#   使い方：python new_case/envoy40_v2/envoy40_スナップ置ける範囲.py <リポジトリのルート> <出力 csv>
+# envoy40：PCB スナップ（支給 new_case/myopia40/支給/PCBsnap.step）を PCB の縁のどこに付けられるか（2026-11-30）
+#   使い方：python new_case/myopia40/envoy40_スナップ置ける範囲.py <リポジトリのルート> <出力 csv>
 #   部品の位置は 1つ目のケースの組立データ output/ACUITY47_step13_assembly.step（プレート基準 z'：PCB 4.0〜5.6、プレート 9.1〜10.6）を使う
 #   スナップの置き方：溝（スナップの底から 3.0〜4.6）に PCB をはさむ → スナップの底は z'1.0。溝の奥（スナップの Y=+0.25）を PCB の縁に合わせる
 #   縁に沿って 1 mm ずつ動かし、スイッチ・スタビライザー・PCB の部品（基板そのものは除く）・Fly と重なるか（体積 > 0.001 mm³）を調べる
@@ -7,7 +7,7 @@ import sys, csv
 from build123d import *
 ROOT, OUTCSV = sys.argv[1], sys.argv[2]
 PCB_HX, PCB_HY = 113.775, 37.575
-snap = import_step(f'{ROOT}/new_case/envoy40_v2/支給/PCBsnap.step')
+snap = import_step(f'{ROOT}/new_case/myopia40/支給/PCBsnap.step')
 bb = snap.bounding_box()
 snap = snap.moved(Location((-bb.center().X, -bb.center().Y, -bb.min.Z)))       # X 中心、Y 中心、底 Z=0
 snap = snap.moved(Location((0, -0.25, 1.0)))                                    # 溝の奥 → Y=0、底 → z'1.0（PCB は Y<0 側）

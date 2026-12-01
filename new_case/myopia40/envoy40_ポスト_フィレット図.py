@@ -1,5 +1,5 @@
 # envoy40 マウントポストと壁の入隅のフィレット R1.5 の確認図（2026-11-30）
-#   使い方：python new_case/envoy40_v2/envoy40_ポスト_フィレット図.py <リポジトリのルート> <出力 png>
+#   使い方：python new_case/myopia40/envoy40_ポスト_フィレット図.py <リポジトリのルート> <出力 png>
 #   ケース（机の向き）を上面の座標（z'）に戻し、奥の右から2つ目のポスト（X 38.1）の所を z'3.0 で水平に切って、上から見る。スナップ（オレンジ）も同じ高さで切る
 import sys, math
 from build123d import *
@@ -9,12 +9,12 @@ from matplotlib import font_manager
 for f in ('Hiragino Sans', 'Hiragino Maru Gothic Pro', 'AppleGothic'):
     if any(f in x.name for x in font_manager.fontManager.ttflist): plt.rcParams['font.family'] = f; break
 ROOT, OUT = sys.argv[1], sys.argv[2]
-case = import_step(f'{ROOT}/new_case/envoy40_v2/envoy40_case.step')
+case = import_step(f'{ROOT}/new_case/myopia40/envoy40_case.step')
 bb = case.bounding_box(); D = bb.size.Y
 T = math.radians(7); HB = bb.max.Z; HF = HB - D * math.tan(T)
 TOP = Plane(origin=(0, 0, (HF + HB) / 2), x_dir=(1, 0, 0), z_dir=(0, -math.sin(T), math.cos(T)))
 local = case.moved(TOP.location.inverse()).moved(Location((0, 0, 16.6)))   # z' に戻す
-snap = import_step(f'{ROOT}/new_case/envoy40_v2/支給/PCBsnap.step'); sb = snap.bounding_box()
+snap = import_step(f'{ROOT}/new_case/myopia40/支給/PCBsnap.step'); sb = snap.bounding_box()
 snap = snap.moved(Location((-sb.center().X, -sb.center().Y, -sb.min.Z))).moved(Location((0, -0.25, 1.0))).moved(Location((38.1, 37.575, 0)))
 PX, Y0 = 38.1, 38.6
 fig, axs = plt.subplots(1, 2, figsize=(13, 4.2))

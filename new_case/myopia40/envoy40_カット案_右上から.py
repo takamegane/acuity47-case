@@ -1,13 +1,13 @@
 # envoy40 のカット案（envoy40_カット案_比較.py の V0〜V3）を、右手前の斜め上から見た俯瞰図（2026-11-30 本人の依頼）
 #   色：左右の斜め＝オレンジ、手前・奥の斜め＝青（垂直な面から切り替わる所から）。全体を明るめに（本人の依頼）
-#   使い方：python new_case/envoy40_v2/envoy40_カット案_右上から.py <リポジトリのルート> <出力png> [カメラの向き x,y,z（既定 1,-1.25,0.95＝右手前の上から）]
+#   使い方：python new_case/myopia40/envoy40_カット案_右上から.py <リポジトリのルート> <出力png> [カメラの向き x,y,z（既定 1,-1.25,0.95＝右手前の上から）]
 import sys, os, shutil, importlib.util
 import pyvista as pv
 import numpy as np
 from build123d import *
 ROOT, OUTPNG = sys.argv[1], sys.argv[2]
 VEC = tuple(float(v) for v in sys.argv[3].split(',')) if len(sys.argv) > 3 else (1.0, -1.25, 0.95)
-spec = importlib.util.spec_from_file_location('cut', f'{ROOT}/new_case/envoy40_v2/envoy40_カット案_比較.py'); cut = importlib.util.module_from_spec(spec); spec.loader.exec_module(cut)
+spec = importlib.util.spec_from_file_location('cut', f'{ROOT}/new_case/myopia40/envoy40_カット案_比較.py'); cut = importlib.util.module_from_spec(spec); spec.loader.exec_module(cut)
 def colored(m):
     # 切り替わりから色分け：左右の斜め＝オレンジ、手前・奥の斜め＝青、それ以外＝ケースの色
     #   中の奥の壁（上面に垂直なので nz≒−0.12）は斜めと間違えないよう、nz＜−0.18 だけを斜めとする（76° の斜めは nz≒−0.24）

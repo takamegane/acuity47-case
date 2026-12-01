@@ -1,5 +1,5 @@
 # envoy40 のマウントの検討図（2026-11-30）：ケースの断面に、ベースのプレート・PCB・タブのポケット・分割位置の候補・ネジの置き場所を重ねる
-#   使い方：python new_case/envoy40_v2/envoy40_マウント_断面.py <リポジトリのルート> <出力png>
+#   使い方：python new_case/myopia40/envoy40_マウント_断面.py <リポジトリのルート> <出力png>
 #   座標はプレート基準（z'＝上面に垂直、上の縁 z'16.6、ベースと同じ縦の並び：床の上面 1.0、PCB 4.0〜5.6、プレート 9.1〜10.6、タブのポケットの天井 11.1）
 #   プレート：output/ACUITY47_TopPlate_R1.step（本体 Y±38.1、タブ Y±44.1、タブのネジ穴 Y±41.1）。PCB：Y±37.575（KiCad）
 #   ポケット：ベースと同じ（タブの外形＋0.5＝Y±44.6、z' 分割面〜11.1）
@@ -14,7 +14,7 @@ plt.rcParams['font.family'] = 'Hiragino Sans GB'; plt.rcParams['axes.unicode_min
 ROOT, OUTPNG = sys.argv[1], sys.argv[2]
 T = math.radians(7); W, D = 241.2, 92.0; HF = 15.6 / math.cos(T) + 2.0; HB = HF + D * math.tan(T)
 TOP = Plane(origin=(0, 0, (HF + HB) / 2), x_dir=(1, 0, 0), z_dir=(0, -math.sin(T), math.cos(T)))
-case = import_step(f'{ROOT}/new_case/envoy40_v2/envoy40_case.step')
+case = import_step(f'{ROOT}/new_case/myopia40/envoy40_case.step')
 loc = TOP.to_local_coords(case)           # 上面の座標へ（z_local＝0 が上の縁）
 def sec(shape, x):
     s = BRepAlgoAPI_Section(shape.wrapped, gp_Pln(gp_Pnt(x, 0, 0), gp_Dir(1, 0, 0))); s.Build()

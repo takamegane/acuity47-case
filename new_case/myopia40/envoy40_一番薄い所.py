@@ -1,5 +1,5 @@
 # envoy40 の一番薄い所（空洞からケースの外まで）の場所を示す図（2026-12-01）
-#   使い方：python new_case/envoy40_v2/envoy40_一番薄い所.py <リポジトリのルート> <出力png>
+#   使い方：python new_case/myopia40/envoy40_一番薄い所.py <リポジトリのルート> <出力png>
 #   空洞＝上の開口から床の上面まで、外＝外形の外（envoy40.py の min wall と同じ作り方）。ケースの外＝外形の外側（上の開口より上は除く）。その最短距離と2点を出す
 import sys, math
 import matplotlib
@@ -11,7 +11,7 @@ for f in ('Hiragino Sans', 'Hiragino Kaku Gothic ProN'):
     if any(f in x.name for x in font_manager.fontManager.ttflist): plt.rcParams['font.family'] = f; break
 ROOT, OUT = sys.argv[1], sys.argv[2]
 # 外形（空洞を掘る前の env）と空洞は envoy40.py をそのまま実行して作る（出力はしない）
-src = open(f'{ROOT}/new_case/envoy40_v2/envoy40.py').read().split("parts = [")[0].replace("OUT = sys.argv[1] if len(sys.argv) > 1 else '.'", "OUT = None")
+src = open(f'{ROOT}/new_case/myopia40/envoy40.py').read().split("parts = [")[0].replace("OUT = sys.argv[1] if len(sys.argv) > 1 else '.'", "OUT = None")
 g = {}; exec(src, g)
 case, env, TOP, W, D, OW, OD, CAV = g['case'], g['env'], g['TOP'], g['W'], g['D'], g['OPEN_W'], g['OPEN_D'], g['CAV_DEPTH']
 HB = case.bounding_box().max.Z

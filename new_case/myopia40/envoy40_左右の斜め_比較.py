@@ -1,5 +1,5 @@
 # envoy40 の左右の端の斜めの比較（2026-11-30）。前後の斜めは 7（45°）のまま、左右だけ変える
-#   使い方：python new_case/envoy40_v2/envoy40_左右の斜め_比較.py <出力png>
+#   使い方：python new_case/myopia40/envoy40_左右の斜め_比較.py <出力png>
 #   d＝底面を外の縁から削る幅、h＝外の面を底から削る高さ。左右の壁は 5.8 なので d を大きくすると空洞に当たる → d は 4 前後で h を大きくする
 import sys, math, os, shutil
 import pyvista as pv

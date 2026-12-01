@@ -1,12 +1,12 @@
 # envoy40（本体 envoy40_case.step）の多方向の図（2026-11-30 本人の依頼）：上・下・前・後・左・右（平行投影）と、斜め4方向×上から／下から（透視）
-#   使い方：python new_case/envoy40_v2/envoy40_多方向.py <リポジトリのルート> <出力png>
+#   使い方：python new_case/myopia40/envoy40_多方向.py <リポジトリのルート> <出力png>
 #   キーキャップ付き（output/ACUITY47_step13_assembly.step の「Keycaps」を上面の座標へ移した）。ケースは明るい灰色
 import sys, os, math, shutil
 import pyvista as pv
 from build123d import *
 ROOT, OUTPNG = sys.argv[1], sys.argv[2]
 TMP = os.path.join(os.path.dirname(OUTPNG), '_tmpV'); os.makedirs(TMP, exist_ok=True)
-case = import_step(f'{ROOT}/new_case/envoy40_v2/envoy40_case.step')
+case = import_step(f'{ROOT}/new_case/myopia40/envoy40_case.step')
 bb = case.bounding_box(); D = bb.size.Y
 T = math.radians(7); HB = case.bounding_box().max.Z; HF = HB - D * math.tan(T)   # 高さはケースの bbox から求める（床の深さが変わっても合うように）
 TOP = Plane(origin=(0, 0, (HF + HB) / 2), x_dir=(1, 0, 0), z_dir=(0, -math.sin(T), math.cos(T)))

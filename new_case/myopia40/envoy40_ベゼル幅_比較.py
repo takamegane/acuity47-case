@@ -1,5 +1,5 @@
 # envoy40 のベゼル幅の比較（2026-11-30 本人の依頼）：左右・手前奥（キーの並びの外から）＝ 6・7（本体）／5.5・6.5／5・8／4・8
-#   使い方：python new_case/envoy40_v2/envoy40_ベゼル幅_比較.py <リポジトリのルート> <出力png>
+#   使い方：python new_case/myopia40/envoy40_ベゼル幅_比較.py <リポジトリのルート> <出力png>
 #   envoy40.py を ENVOY40_BZ で縁の幅だけ変えて作り、キーキャップを載せて、真上（平行投影）と右手前の上から描く
 #   注意：左右の斜め（帯4・76°）は同じなので、左右を細くすると左右の壁が薄くなる（一番薄い所を図に書く）
 import sys, os, math, shutil, subprocess, re
@@ -23,7 +23,7 @@ def colored(m):
 rows = []
 for bz, lab in VARS:
     d = os.path.join(TMP, bz.replace(',', '_').replace('.', 'p')); os.makedirs(d, exist_ok=True)
-    out = subprocess.run([sys.executable, f'{ROOT}/new_case/envoy40_v2/envoy40.py', d], env=dict(os.environ, ENVOY40_BZ=bz), capture_output=True, text=True).stdout
+    out = subprocess.run([sys.executable, f'{ROOT}/new_case/myopia40/envoy40.py', d], env=dict(os.environ, ENVOY40_BZ=bz), capture_output=True, text=True).stdout
     mw = re.search(r'min wall .*?: ([\d.]+)', out).group(1)
     case = import_step(os.path.join(d, 'envoy40_case.step')); bb = case.bounding_box(); D = bb.size.Y
     HB = bb.max.Z   # 奥の上の縁の高さ（ケースの bbox から）

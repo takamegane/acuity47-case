@@ -1,5 +1,5 @@
 # envoy40：PCB スナップの配置案の図（2026-11-30）。置ける範囲は envoy40_スナップ置ける範囲.csv（envoy40_スナップ置ける範囲.py の結果）
-#   使い方：python new_case/envoy40_v2/envoy40_スナップ配置案.py <リポジトリのルート> <出力png>
+#   使い方：python new_case/myopia40/envoy40_スナップ配置案.py <リポジトリのルート> <出力png>
 #   スナップ：縁に沿って幅 17.0、PCB の内側へ 1.7（溝）・外側へ 1.12（突起まで 1.20）
 #   案（2026-11-30 本人：左右の縁は PCB に切り欠きがないので使えない → スナップは PCB の切り欠きの位置に付ける）：
 #     N8 8個：切り欠き全部（手前・奥 X±38.1・±95.25）／N4o 4個：外側 X±95.25／N4i 4個：内側 X±38.1
@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 plt.rcParams['font.family'] = 'Hiragino Sans GB'; plt.rcParams['axes.unicode_minus'] = False
 ROOT, OUTPNG = sys.argv[1], sys.argv[2]
 HX, HY = 113.775, 37.575; U = 19.05
-rows = list(csv.DictReader(open(f'{ROOT}/new_case/envoy40_v2/envoy40_スナップ置ける範囲.csv')))
+rows = list(csv.DictReader(open(f'{ROOT}/new_case/myopia40/envoy40_スナップ置ける範囲.csv')))
 L, IN, OUT = 17.0, 1.7, 1.12
 def snap_rect(edge, t):
     if edge == 'front': return (t - L / 2, -HY - OUT, L, IN + OUT)

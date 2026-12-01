@@ -1,11 +1,11 @@
 # envoy40 と Envoy の写真（envoy_24：真後ろ、envoy_19：裏返した奥の角、envoy_16：右奥の上から）を並べる
-#   使い方：python new_case/envoy40_v2/envoy40_写真と比較.py <リポジトリのルート> <出力png>
+#   使い方：python new_case/myopia40/envoy40_写真と比較.py <リポジトリのルート> <出力png>
 #   モデルのカメラの向きは目で合わせた
 import sys, os, shutil
 import pyvista as pv
 from build123d import *
 ROOT, OUTPNG = sys.argv[1], sys.argv[2]
-DIR = f'{ROOT}/new_case/envoy40_v2'; PH = f'{ROOT}/new_case/参考_Envoy/写真'
+DIR = f'{ROOT}/new_case/myopia40'; PH = f'{ROOT}/new_case/参考_Envoy/写真'
 TMP = os.path.join(DIR, '_tmp2'); os.makedirs(TMP, exist_ok=True)
 COL = {'case': '#3a4a50'}
 meshes = []

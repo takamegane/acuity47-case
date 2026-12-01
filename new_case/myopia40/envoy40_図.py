@@ -1,6 +1,6 @@
 # envoy40 の確認図：左手前の上から／真後ろ（envoy_24 と同じ向き）／左の端から真横／裏（envoy_19 と同じような向き）
 #   色：左右の斜め＝オレンジ、手前・奥の斜め＝青、それ以外＝灰色
-#   使い方：python new_case/envoy40_v2/envoy40_図.py <envoy40 のフォルダ> <出力png>
+#   使い方：python new_case/myopia40/envoy40_図.py <envoy40 のフォルダ> <出力png>
 import sys, os, shutil
 import pyvista as pv
 from build123d import *

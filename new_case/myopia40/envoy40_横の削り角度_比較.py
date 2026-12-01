@@ -1,5 +1,5 @@
 # envoy40 横の削りの角度 55° と 60° の比較図（2026-12-01。本人：「60 にしてみて。比較図を出してください」）
-#   使い方：python new_case/envoy40_v2/envoy40_横の削り角度_比較.py <リポジトリのルート> <出力png>
+#   使い方：python new_case/myopia40/envoy40_横の削り角度_比較.py <リポジトリのルート> <出力png>
 #   envoy40.py を BEV_AS だけ変えて実行し、外形・一番薄い所・断面を比べる（ファイルは出力しない）
 import sys, math
 import matplotlib
@@ -10,7 +10,7 @@ from build123d import *
 for f in ('Hiragino Sans', 'Hiragino Kaku Gothic ProN'):
     if any(f in x.name for x in font_manager.fontManager.ttflist): plt.rcParams['font.family'] = f; break
 ROOT, OUT = sys.argv[1], sys.argv[2]
-base = open(f'{ROOT}/new_case/envoy40_v2/envoy40.py').read().split("parts = [")[0].replace("OUT = sys.argv[1] if len(sys.argv) > 1 else '.'", "OUT = None")
+base = open(f'{ROOT}/new_case/myopia40/envoy40.py').read().split("parts = [")[0].replace("OUT = sys.argv[1] if len(sys.argv) > 1 else '.'", "OUT = None")
 import re
 R = {}
 for a in (55.0, 60.0):
