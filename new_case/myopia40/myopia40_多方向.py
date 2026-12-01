@@ -37,7 +37,7 @@ for (lab, vec, up), (r, c) in zip(ORTHO + DIAG, slots):
     else:
         pl.camera.zoom(1.0)
     pl.set_background('#ffffff')
-pl.subplot(0, 6); pl.add_text(f'myopia40\nouter {bb.size.X:.1f} x {D:.1f}\nheight front {HF:.2f} / back {HB:.2f}\nbezel L/R 6.0  F/B 7.0\nbevel line z F 8 / B 13 (from desk)\nbevel angle F 75 / B 70 / L/R 60 deg (flat)\nFly: parallel to top (base orientation)', font_size=12, color='black', position='upper_left'); pl.set_background('#ffffff')
+pl.subplot(0, 6); pl.add_text(f'myopia40\nouter {bb.size.X:.1f} x {D:.1f}\nheight front {HF:.2f} / back {HB:.2f}\nbezel L/R 6.0  F/B 7.0\nbevel line z F 8 / B 13 (from desk)\nbevel angle F 75 / B 75 / L/R 60 deg (flat)\nFly: parallel to top, 1.6 lower', font_size=12, color='black', position='upper_left'); pl.set_background('#ffffff')
 pl.subplot(0, 7); pl.set_background('#ffffff')
 pl.enable_anti_aliasing('ssaa')
 pl.screenshot(OUTPNG); shutil.rmtree(TMP); print('saved')

@@ -55,23 +55,25 @@ H_BACK = H_FRONT + D * math.tan(math.radians(TILT))
 #   【本人決定 2026-12-01】削りの角度を 5° 単位にする（深さがずれるのは許容＝本人）：計測からの角度 前 76.0°・奥 52.4°・左右 56.3° → 前 75°・奥 50°・左右 55°
 #   削りの線の高さ（8・13）はそのままで、深さを角度から決める
 BEV_ZF, BEV_ZB = 8.0, 13.0                     # 削りの線の高さ（机から）：前・奥
-BEV_AF, BEV_AB, BEV_AS = 75.0, 70.0, 60.0      # 削りの角度（水平から）：前・奥・左右。左右は【本人の指示 2026-12-01】55° → 60°（一番薄い所 1.62 → 2.25）
-                                               # 奥は【本人決定 2026-12-01】50° → 70°（深さ 10.91 → 4.73）：Fly をベースの位置（USB が内壁に付く）のまま入れるため。Fly まわりの一番薄い所 1.82（案A。本人：1.5 まで許容）
+BEV_AF, BEV_AB, BEV_AS = 75.0, 75.0, 60.0      # 削りの角度（水平から）：前・奥・左右。左右は【本人の指示 2026-12-01】55° → 60°（一番薄い所 1.62 → 2.25）
+                                               # 奥は【本人決定 2026-12-01】50° → 70°（深さ 10.91 → 4.73）：Fly をベースの位置（USB が内壁に付く）のまま入れるため（本人：厚さ 1.5 まで許容）
+                                               # 【本人決定 2026-12-01】さらに 75°（深さ 3.48）＋ Fly を 1.6 下げる：USB の座繰りを奥の削りの線 13 の下に収めるため（上の端 14.49 → 12.87）。Fly まわりの一番薄い所 1.83
 BEV_DF = BEV_ZF / math.tan(math.radians(BEV_AF))            # 底の縁の深さ：前 2.14
-BEV_DB = BEV_ZB / math.tan(math.radians(BEV_AB))            # 奥 4.73（50° のとき 10.91）
+BEV_DB = BEV_ZB / math.tan(math.radians(BEV_AB))            # 奥 3.48（50° のとき 10.91、70° のとき 4.73）
 BEV_DS = (BEV_ZF + BEV_ZB) / 2 / math.tan(math.radians(BEV_AS))   # 左右（前後の中央 Y=0 で）6.06（55° のとき 7.35）
 Z_USB = 12.5                                   # USB の口の中心の高さ（見た目だけの仮の位置）。2026-12-01 の削りの作り直しで、奥の削りの線（13）にかかっている。Fly・USB の検討で決め直す
 USB_W, USB_H, USB_R, USB_DEPTH = 10.0, 4.0, 1.8, 3.0   # USB の口（見た目だけ。中の部品は作らない）
 # ---- Fly（ドーターボード）・USB・ケーブル溝（2026-12-01 検討中。ブランチ myopia40-resin＝レジン用） ----
 #   【本人決定 2026-12-01】A：Fly を上面（PCB）と平行に置く（ベースと同じ向き）。手前へはずらさない（ベースの位置。USB が内壁に付く）
 #     （はじめ B＝机と平行で作ったが、本人は A・70° を指定したつもりだった＝本人。B の設定 dict(d=0, tilt=True, dz=-1.1) も残す）
+#     【本人決定 2026-12-01】Fly を 1.6 下げる（dz=−1.6、座の面 z′−1.495 → −3.095）：USB の座繰りを奥の削りの線の下に収めるため。奥の削りは 75°
 #   加工の形はベース（output/ACUITY47_step4.py・step6.py、17-7 と同じ寸法）：裏返しの Fly を M2 で床に固定。
 #     基板座＝基板の外形＋全周0.5（座の面 z'−1.495）＋奥へまっすぐ X±12.286、ポケット X±7.5・Y 29.57〜38.6・R2・底 z'−5.305、M2 下穴 ⌀1.6 深さ4.5、
 #     USB の窓 9.34×3.56 R1.45（厚さ1.0）、外の座繰り 14.34×8.56 R3.95、ケーブル溝 L字（底 z'−1.495）。座・ポケット・穴・窓・座繰りは Fly と一緒に回す
 #   経緯：奥の削り 50° のままだとポケットが削りの面から突き抜ける。手前へずらす案（A：上面と平行・4.0、B：机と平行・4.5）は、
 #     ケースの奥と Fly の間が空くので不採用（本人）→ 奥の削りを 70° に立て、厚さは 1.5 まで許容（本人）
 FLY_PLAN = 'A'
-FLY_SET = {'A': dict(d=0.0, tilt=False, dz=0.0), 'B': dict(d=0.0, tilt=True, dz=-1.1)}
+FLY_SET = {'A': dict(d=0.0, tilt=False, dz=-1.6), 'B': dict(d=0.0, tilt=True, dz=-1.1)}
 REPO = os.path.abspath(os.path.join(os.path.dirname(globals().get('__file__', 'new_case/myopia40/x')), '..', '..'))
 
 ang = math.radians(TILT)
@@ -121,7 +123,7 @@ else:
     FLY_SRC, FLYS_SRC = _P['TheFly_DaughterBoard_V4_2_v1'], _P['FlyScrews_M2x5_pan_U0205']
     BOARD_BOTTOM, POCKET_FLOOR, WALL_IN = -1.495, -5.305, 38.6
     FLOOR_Z = 16.6 - CAV_DEPTH
-    TOPZ = FLOOR_Z + 0.6                       # 座・ポケットは床の上面より上まで削る（空洞につながる）
+    TOPZ = FLOOR_Z + 0.6 + max(0.0, -fs['dz'])   # 座・ポケットは床の上面より上まで削る（空洞につながる）。下げる分（dz）だけ高くしておく（下げたあとも床の上面より上に届くように）
     def rrect(x0, x1, y0, y1, r, z0, z1):
         return extrude(Plane.XY.offset(z0) * Pos((x0 + x1) / 2, (y0 + y1) / 2) * RectangleRounded(x1 - x0, y1 - y0, r), z1 - z0)
     board = max(FLY_SRC.solids(), key=lambda s_: s_.volume if s_.bounding_box().size.X > 20 else 0)

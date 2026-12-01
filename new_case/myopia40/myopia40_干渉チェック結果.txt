@@ -15,15 +15,15 @@ Switches         Stabilizer_2U    overlap     0.0000  min gap 0.4249
 Case             PCB_v1           overlap     0.0000  min gap 0.4992
 Case             Plate_no_tabs    overlap     0.0000  min gap 0.5000
 Case             Stabilizer_2U    overlap     0.0000  min gap 0.5400
-PCB_v1           Fly              overlap     0.0000  min gap 0.6459
-PCB_v1           FlyScrews        overlap     0.0000  min gap 0.7500
 Case             Keycaps          overlap     0.0000  min gap 0.9129
-Switches         FlyScrews        overlap     0.0000  min gap 1.5572
 Case             Switches         overlap     0.0000  min gap 1.5575
-Switches         Fly              overlap     0.0000  min gap 2.4395
+PCB_v1           Fly              overlap     0.0000  min gap 2.2157
+PCB_v1           FlyScrews        overlap     0.0000  min gap 2.3500
+Switches         FlyScrews        overlap     0.0000  min gap 3.1408
 PCB_v1           Plate_no_tabs    overlap     0.0000  min gap 3.5000
+Switches         Fly              overlap     0.0000  min gap 3.5932
 Keycaps          Plate_no_tabs    overlap     0.0000  min gap 5.3850
-Plate_no_tabs    Fly              overlap     0.0000  min gap 7.5550
-Plate_no_tabs    FlyScrews        overlap     0.0000  min gap 7.7065
+Plate_no_tabs    Fly              overlap     0.0000  min gap 9.1550
+Plate_no_tabs    FlyScrews        overlap     0.0000  min gap 9.3063
 PCB_v1           Keycaps          overlap     0.0000  min gap 10.3850
-time 359s
+time 380s
