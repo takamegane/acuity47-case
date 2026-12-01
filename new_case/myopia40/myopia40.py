@@ -170,7 +170,17 @@ else:
     if fs['tilt']: FLY_INNER = FLY_INNER + to_desk(extrude(fp_.sketch, TOPZ + 1.0))   # 回したとき（案B）だけ要る
     case = case - FLY_INNER - FLY_WIN - FLY_REC - FLY_CH
     FLY_PART = to_desk(place(Compound(FLY_SRC.solids()))); FLYS_PART = to_desk(place(Compound(FLYS_SRC.solids())))
-# 底面のウェイトとゴム足は、本人の指示（2026-11-30「ゴム足やウェイトを取ってください」）でなくした。底面は平ら
+# 底面のウェイトは、本人の指示（2026-11-30「ゴム足やウェイトを取ってください」）でなくした
+# ゴム足【本人決定 2026-12-01】4 点、底面（机に触れる面）の各角に置く。種類はベース（ACUITY47 ⑦の本人決定）と同じ 3M CS-101（ドーム形 φ7.9×高さ2.2）、
+#   座繰り φ8.4×深さ0.5（ゴム足は底面から 1.7 出る）。位置：座繰りの縁が底面の縁から FOOT_EDGE 内側（前・奥の縁と、横の斜めの縁の両方から）＝Claude の仮の値
+FOOT_D, FOOT_CB_D, FOOT_CB_H, FOOT_EDGE = 7.9, 8.4, 0.5, 2.0
+_bf = [f for f in case.faces() if f.normal_at().Z < -0.999 and abs(f.center().Z) < 1e-6]
+assert len(_bf) == 1
+_in = offset(Face(_bf[0].outer_wire()), -(FOOT_EDGE + FOOT_CB_D / 2), kind=Kind.INTERSECTION)
+FEET = sorted([(v.X, v.Y) for v in _in.vertices()])
+assert len(FEET) == 4
+FOOT_CB = [Cylinder(FOOT_CB_D / 2, FOOT_CB_H + 1.0, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((fx, fy, -1.0))) for fx, fy in FEET]
+for cb in FOOT_CB: case = case - cb
 
 parts = [(case, 'Case', (0.20, 0.25, 0.27))]
 SFX = ''
@@ -195,6 +205,10 @@ cav = extrude(TOP * Pos(0, 0, -0.01) * RectangleRounded(OPEN_W, OPEN_D, OPEN_R),
 outside = Box(W + 40, D + 40, H_BACK + 40, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((0, 0, -20))) - env
 outside = outside - (TOP * Box(1000, 1000, 100, align=(Align.CENTER, Align.CENTER, Align.MIN)))   # 上面より上（開口の上）は除く
 print(f'min wall (cavity to outside, excluding the top opening): {cav.distance_to(outside):.2f}')
+print('feet (3M CS-101) centres:', ', '.join(f'({x:.2f}, {y:.2f})' for x, y in FEET))
+_cbs = FOOT_CB[0]
+for cb in FOOT_CB[1:]: _cbs = _cbs + cb
+print(f'feet counterbore to cavity: {_cbs.distance_to(cav):.2f}')
 if FLY_PLAN:
     print(f'min wall Fly seat/pocket/holes to outside (USB opening excluded): {FLY_INNER.distance_to(outside):.3f}; cable channel: {FLY_CH.distance_to(outside):.3f}')
     uc = to_desk(place(Pos(0, 38.1, -2.655) * Sphere(0.01))).center()
