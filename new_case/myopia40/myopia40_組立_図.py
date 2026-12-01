@@ -1,5 +1,5 @@
-# envoy40 の組立の図（PCB スナップ8個・タブなしのプレート。Fly なし）（2026-11-30）
-#   使い方：python new_case/myopia40/envoy40_組立_図.py <リポジトリのルート> <出力png>
+# myopia40 の組立の図（PCB スナップ8個・タブなしのプレート。Fly なし）（2026-11-30）
+#   使い方：python new_case/myopia40/myopia40_組立_図.py <リポジトリのルート> <出力png>
 #   1 外観（右手前の上から）／2 ケースを半透明、キーキャップとスイッチを外して（スナップ・プレート・PCB が見える）
 #   3 スナップの所（X=95.25）で切った断面を右から／4 右奥のスナップの拡大（ケース半透明）
 #   色：ケース＝灰、PCB＝緑、プレート＝青灰、スナップ＝オレンジ、スイッチ＝黒、キーキャップ＝クリーム
@@ -8,7 +8,7 @@ import pyvista as pv
 from build123d import *
 ROOT, OUTPNG = sys.argv[1], sys.argv[2]
 TMP = os.path.join(os.path.dirname(OUTPNG), '_tmpAs'); os.makedirs(TMP, exist_ok=True)
-case = import_step(f'{ROOT}/new_case/myopia40/envoy40_case.step')
+case = import_step(f'{ROOT}/new_case/myopia40/myopia40_case.step')
 D = case.bounding_box().size.Y
 T = math.radians(7); HB = case.bounding_box().max.Z; HF = HB - D * math.tan(T)   # 高さはケースの bbox から求める（床の深さが変わっても合うように）
 TOP = Plane(origin=(0, 0, (HF + HB) / 2), x_dir=(1, 0, 0), z_dir=(0, -math.sin(T), math.cos(T)))
@@ -22,7 +22,7 @@ for ch in asm.children:
     if ch.label == 'Switches': parts['sw'] = [to_desk(s) for s in ch.solids()]
     if ch.label == 'Keycaps': parts['caps'] = [to_desk(s) for s in ch.solids()]
     if ch.label == 'Stabilizer_2U': parts['stab'] = [to_desk(s) for s in ch.solids()]
-plate = import_step(f'{ROOT}/new_case/myopia40/envoy40_plate_タブなし.step')
+plate = import_step(f'{ROOT}/new_case/myopia40/myopia40_plate_タブなし.step')
 parts['plate'] = [to_desk(plate.moved(Location((0, 0, 9.1 - plate.bounding_box().min.Z))))]
 snap = import_step(f'{ROOT}/new_case/myopia40/支給/PCBsnap.step'); sb = snap.bounding_box()
 snap = snap.moved(Location((-sb.center().X, -sb.center().Y, -sb.min.Z))).moved(Location((0, -0.25, 1.0)))

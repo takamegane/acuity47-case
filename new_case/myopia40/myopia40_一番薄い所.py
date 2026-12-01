@@ -1,6 +1,6 @@
-# envoy40 の一番薄い所（空洞からケースの外まで）の場所を示す図（2026-12-01）
-#   使い方：python new_case/myopia40/envoy40_一番薄い所.py <リポジトリのルート> <出力png>
-#   空洞＝上の開口から床の上面まで、外＝外形の外（envoy40.py の min wall と同じ作り方）。ケースの外＝外形の外側（上の開口より上は除く）。その最短距離と2点を出す
+# myopia40 の一番薄い所（空洞からケースの外まで）の場所を示す図（2026-12-01）
+#   使い方：python new_case/myopia40/myopia40_一番薄い所.py <リポジトリのルート> <出力png>
+#   空洞＝上の開口から床の上面まで、外＝外形の外（myopia40.py の min wall と同じ作り方）。ケースの外＝外形の外側（上の開口より上は除く）。その最短距離と2点を出す
 import sys, math
 import matplotlib
 matplotlib.use('Agg')
@@ -10,8 +10,8 @@ from build123d import *
 for f in ('Hiragino Sans', 'Hiragino Kaku Gothic ProN'):
     if any(f in x.name for x in font_manager.fontManager.ttflist): plt.rcParams['font.family'] = f; break
 ROOT, OUT = sys.argv[1], sys.argv[2]
-# 外形（空洞を掘る前の env）と空洞は envoy40.py をそのまま実行して作る（出力はしない）
-src = open(f'{ROOT}/new_case/myopia40/envoy40.py').read().split("parts = [")[0].replace("OUT = sys.argv[1] if len(sys.argv) > 1 else '.'", "OUT = None")
+# 外形（空洞を掘る前の env）と空洞は myopia40.py をそのまま実行して作る（出力はしない）
+src = open(f'{ROOT}/new_case/myopia40/myopia40.py').read().split("parts = [")[0].replace("OUT = sys.argv[1] if len(sys.argv) > 1 else '.'", "OUT = None")
 g = {}; exec(src, g)
 case, env, TOP, W, D, OW, OD, CAV = g['case'], g['env'], g['TOP'], g['W'], g['D'], g['OPEN_W'], g['OPEN_D'], g['CAV_DEPTH']
 HB = case.bounding_box().max.Z
@@ -46,5 +46,5 @@ ax.axhline(0, color='0.5', lw=0.6)
 ax.set_xlim(p1.X - 20, W / 2 + 4); ax.set_ylim(-6, 22); ax.set_aspect('equal')
 ax.set_xlabel('X（mm）'); ax.set_ylabel('机からの高さ（mm）')
 ax.set_title(f'Y {p1.Y:.1f} で切った断面（右の端）\n空洞の床と横の壁の角 ↔ 横の削り', fontsize=11)
-fig.suptitle(f'envoy40 一番薄い所（空洞からケースの外まで）：{d:.2f} mm', fontsize=13)
+fig.suptitle(f'myopia40 一番薄い所（空洞からケースの外まで）：{d:.2f} mm', fontsize=13)
 fig.tight_layout(); fig.savefig(OUT, dpi=120); print('saved')

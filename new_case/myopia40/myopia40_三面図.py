@@ -1,7 +1,7 @@
-# envoy40 の三面図（第三角法：上に平面図、中に正面図・右側面図、下に背面図（USB 側）。右上に Y0 の断面）（2026-12-01）
-#   使い方：python new_case/myopia40/envoy40_三面図.py <リポジトリのルート> <出力png>
-#   ケースの線は new_case/myopia40/envoy40_case.step を各方向から投影したもの（実線＝見える線、細い破線＝隠れ線）
-#   寸法の値は envoy40.py の値（本人計測・本人決定 2026-12-01 の削り。角度は 5° 単位＝本人決定 2026-12-01）
+# myopia40 の三面図（第三角法：上に平面図、中に正面図・右側面図、下に背面図（USB 側）。右上に Y0 の断面）（2026-12-01）
+#   使い方：python new_case/myopia40/myopia40_三面図.py <リポジトリのルート> <出力png>
+#   ケースの線は new_case/myopia40/myopia40_case.step を各方向から投影したもの（実線＝見える線、細い破線＝隠れ線）
+#   寸法の値は myopia40.py の値（本人計測・本人決定 2026-12-01 の削り。角度は 5° 単位＝本人決定 2026-12-01）
 import sys, math
 import matplotlib
 matplotlib.use('Agg')
@@ -11,7 +11,7 @@ from build123d import *
 for f in ('Hiragino Sans', 'Hiragino Kaku Gothic ProN'):
     if any(f in x.name for x in font_manager.fontManager.ttflist): plt.rcParams['font.family'] = f; break
 ROOT, OUT = sys.argv[1], sys.argv[2]
-case = import_step(f'{ROOT}/new_case/myopia40/envoy40_case.step')
+case = import_step(f'{ROOT}/new_case/myopia40/myopia40_case.step')
 W, D = 240.6, 90.2; _bb = case.bounding_box(); HB = round(_bb.max.Z, 2); HF = round(HB - D * math.tan(math.radians(7)), 2)   # 高さはケースから
 ZF, ZB = 8.0, 13.0; AF, AB, AS = 75.0, 50.0, 60.0
 t = lambda a: math.tan(math.radians(a))
@@ -131,6 +131,6 @@ for ax, (xl, yl) in ((axT, ((-W / 2 - 8, W / 2 + 22), (-D / 2 - 20, D / 2 + 22))
     ax.set_xlim(*xl); ax.set_ylim(*yl)
 for ax in (axT, axF, axR, axS, axB):
     ax.set_aspect('equal'); ax.axis('off')
-fig.suptitle('envoy40 三面図（第三角法、単位 mm、外形はピン角）　削り：本人計測・角度 5° 単位（本人決定 2026-12-01）', fontsize=13)
+fig.suptitle('myopia40 三面図（第三角法、単位 mm、外形はピン角）　削り：本人計測・角度 5° 単位（本人決定 2026-12-01）', fontsize=13)
 fig.tight_layout(); fig.savefig(OUT, dpi=130)
 print('saved')

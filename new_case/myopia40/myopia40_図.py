@@ -1,6 +1,6 @@
-# envoy40 の確認図：左手前の上から／真後ろ（envoy_24 と同じ向き）／左の端から真横／裏（envoy_19 と同じような向き）
+# myopia40 の確認図：左手前の上から／真後ろ（envoy_24 と同じ向き）／左の端から真横／裏（envoy_19 と同じような向き）
 #   色：左右の斜め＝オレンジ、手前・奥の斜め＝青、それ以外＝灰色
-#   使い方：python new_case/myopia40/envoy40_図.py <envoy40 のフォルダ> <出力png>
+#   使い方：python new_case/myopia40/myopia40_図.py <myopia40 のフォルダ> <出力png>
 import sys, os, shutil
 import pyvista as pv
 from build123d import *
@@ -20,7 +20,7 @@ def colored(m):
     return mm
 meshes = []
 for nm in COL:
-    s = import_step(os.path.join(DIR, f'envoy40_{nm}.step'))
+    s = import_step(os.path.join(DIR, f'myopia40_{nm}.step'))
     p = os.path.join(TMP, nm + '.stl'); export_stl(s, p, tolerance=0.01, angular_tolerance=0.1)
     meshes.append((pv.read(p), COL[nm]))
 views = [('Front-left, above', (-0.9, -1.4, 1.0), 1.25), ('Back (like envoy_24)', (0.0, 1.0, 0.18), 1.35),

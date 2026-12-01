@@ -1,7 +1,7 @@
-# envoy40：Mode Designs Envoy（65%）の写真と公式の資料から読み取った形を、40%（12×4 キー）に当てはめたデザイン検討用のケース（2026-11-30）
+# myopia40：Mode Designs Envoy（65%）の写真と公式の資料から読み取った形を、40%（12×4 キー）に当てはめたデザイン検討用のケース（2026-11-30）
 #   本人の指示：今までの設計データ（ACUITY47 の step1〜13・envoy_step1）とは関係なく、渡した画像と Claude が調べた Envoy の資料をもとに作る。
 #               大事なのはデザイン。PCB・プレート・スイッチ・キーキャップは不要
-#   使い方：python new_case/myopia40/envoy40.py <出力フォルダ>
+#   使い方：python new_case/myopia40/myopia40.py <出力フォルダ>
 #   座標：机に置いた向き。Z＝机からの高さ、Y＋が奥、X＋が右。単位 mm
 #   形の読み取り（すべて写真からの推測。Mode の資料には寸法がない）：
 #     ・上から見た縁の幅（envoy_01、キーの並びの外から）：左右 約6.3、手前・奥 約7.9（画素で測った。1U＝約80画素）
@@ -26,8 +26,8 @@ U = 19.05
 COLS, ROWS = 12, 4
 GRID_W, GRID_D = COLS * U, ROWS * U            # 228.6 × 76.2
 BZ_SIDE, BZ_FB = 6.0, 7.0                      # 縁の幅（キーの並びの外から）。【本人決定 2026-11-30】左右 6.0・手前と奥 7.0（6.1・7.4 は中途半端な値のため）。はじめは 6.3・7.9 → 6.1・7.4
-if os.environ.get('ENVOY40_BZ'):                # 比較用：ENVOY40_BZ="左右,手前奥" で縁の幅を上書き
-    BZ_SIDE, BZ_FB = (float(v) for v in os.environ['ENVOY40_BZ'].split(','))
+if os.environ.get('MYOPIA40_BZ'):                # 比較用：MYOPIA40_BZ="左右,手前奥" で縁の幅を上書き
+    BZ_SIDE, BZ_FB = (float(v) for v in os.environ['MYOPIA40_BZ'].split(','))
 W, D = GRID_W + 2 * BZ_SIDE, GRID_D + 2 * BZ_FB  # 240.6 × 90.2
 OPEN_W, OPEN_D, OPEN_R = 229.6, 77.2, 1.5     # 内径（ベースと同じ。キーの並び＋1、内の角 R1.5）
 TILT = 7.0                                     # 上面の傾き［°］（本人決定：ベースと同じ）
@@ -107,9 +107,9 @@ parts = [(case, 'Case', (0.20, 0.25, 0.27))]
 os.makedirs(OUT, exist_ok=True)
 for s, lab, col in parts:
     s.label = lab; s.color = Color(*col)
-    export_step(s, os.path.join(OUT, f'envoy40_{lab.lower()}.step'))
-asm = Compound(children=[p[0] for p in parts], label='envoy40')
-export_step(asm, os.path.join(OUT, 'envoy40_assembly.step'))
+    export_step(s, os.path.join(OUT, f'myopia40_{lab.lower()}.step'))
+asm = Compound(children=[p[0] for p in parts], label='myopia40')
+export_step(asm, os.path.join(OUT, 'myopia40_assembly.step'))
 print(f'outer {W:.1f} x {D:.1f}, height front {H_FRONT:.2f} / back {H_BACK:.2f}, top tilt {TILT} deg')
 k = BEV_DS / z_bev(0)
 print(f'bevel line z front {BEV_ZF} / back {BEV_ZB}; depth front {BEV_DF} ({math.degrees(math.atan2(BEV_ZF, BEV_DF)):.1f} deg) / back {BEV_DB} ({math.degrees(math.atan2(BEV_ZB, BEV_DB)):.1f} deg) / side {BEV_DS} at Y0 ({math.degrees(math.atan2(1, k)):.1f} deg), side depth at bottom ends {k * z_bev(-D / 2 + BEV_DF):.2f} / {k * z_bev(D / 2 - BEV_DB):.2f}')
