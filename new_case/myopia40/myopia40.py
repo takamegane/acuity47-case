@@ -73,6 +73,11 @@ USB_W, USB_H, USB_R, USB_DEPTH = 10.0, 4.0, 1.8, 3.0   # USB の口（見た目�
 #   経緯：奥の削り 50° のままだとポケットが削りの面から突き抜ける。手前へずらす案（A：上面と平行・4.0、B：机と平行・4.5）は、
 #     ケースの奥と Fly の間が空くので不採用（本人）→ 奥の削りを 70° に立て、厚さは 1.5 まで許容（本人）
 FLY_PLAN = 'A'
+# 材料【本人の指示 2026-12-01】レジン（JLC3DP）で試作。アルミで再利用するかもしれないので、アルミ用のデータも別に残す
+#   環境変数 MYOPIA40_MAT=alu で アルミ用（Fly の M2 はタップ：下穴 ⌀1.6・深さ 4.5＝ベースと同じ）→ ファイル名の後ろに「_アルミ」
+#   なし（レジン）：Fly の M2 はインサートの予定（穴の寸法は検討中。今はアルミと同じ下穴）
+MAT = os.environ.get('MYOPIA40_MAT', 'resin')
+assert MAT in ('resin', 'alu')
 FLY_SET = {'A': dict(d=0.0, tilt=False, dz=-1.6), 'B': dict(d=0.0, tilt=True, dz=-1.1)}
 REPO = os.path.abspath(os.path.join(os.path.dirname(globals().get('__file__', 'new_case/myopia40/x')), '..', '..'))
 
@@ -183,7 +188,7 @@ FOOT_CB = [Cylinder(FOOT_CB_D / 2, FOOT_CB_H + 1.0, align=(Align.CENTER, Align.C
 for cb in FOOT_CB: case = case - cb
 
 parts = [(case, 'Case', (0.20, 0.25, 0.27))]
-SFX = ''
+SFX = '_アルミ' if MAT == 'alu' else ''
 os.makedirs(OUT, exist_ok=True)
 for s, lab, col in parts:
     s.label = lab; s.color = Color(*col)
