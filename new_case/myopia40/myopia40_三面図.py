@@ -13,7 +13,7 @@ for f in ('Hiragino Sans', 'Hiragino Kaku Gothic ProN'):
 ROOT, OUT = sys.argv[1], sys.argv[2]
 case = import_step(f'{ROOT}/new_case/myopia40/myopia40_case.step')
 W, D = 240.6, 90.2; _bb = case.bounding_box(); HB = round(_bb.max.Z, 2); HF = round(HB - D * math.tan(math.radians(7)), 2)   # 高さはケースから
-ZF, ZB = 8.0, 13.0; AF, AB, AS = 75.0, 50.0, 60.0
+ZF, ZB = 8.0, 13.0; AF, AB, AS = 75.0, 70.0, 60.0
 t = lambda a: math.tan(math.radians(a))
 DF, DB, DS = ZF / t(AF), ZB / t(AB), (ZF + ZB) / 2 / t(AS)
 OW, OD = 229.6, 77.2
@@ -109,10 +109,10 @@ draw(axB, h, lambda x, y: (x, y + 15), **HID); draw(axB, v, lambda x, y: (x, y +
 dim(axB, (-W / 2, HB), (-W / 2, 0), -W / 2 - 14, f'{HB}', horiz=False)
 dim(axB, (-W / 2, ZB), (-W / 2, 0), -W / 2 - 6, f'{ZB:.0f}', horiz=False)
 dim(axB, (W / 2 - k * zb(D / 2 - DB), 0), (W / 2, 0), -9, f'{k * zb(D / 2 - DB):.2f}', fs=7)
-UW, UH, UZ = 10.0, 4.0, 12.5
-dim(axB, (-UW / 2, UZ + UH / 2), (UW / 2, UZ + UH / 2), HB + 5, f'USB の口（仮）{UW:.0f}×{UH:.0f} R1.8', fs=7)
+UW, UH, UZ = 14.34, 8.56, 9.57   # USB の外の座繰り（Fly 案A：上面と平行、USB の中心 机から 9.57（コネクタの前の端で）。差し込む向きは奥へ 7° 上がる）
+dim(axB, (-UW / 2, UZ + UH / 2), (UW / 2, UZ + UH / 2), HB + 5, f'USB の座繰り {UW}×{UH} R3.95（窓 9.34×3.56 R1.45）', fs=7)
 dim(axB, (UW / 2, UZ), (UW / 2, 0), UW / 2 + 8, f'{UZ}', horiz=False, fs=7)
-axB.text(0, -16, f'奥の削り：線は机から {ZB:.0f}、{AB:.0f}°（深さ {DB:.2f}）。右下の値は左右の削りの奥の端の深さ。USB の口は仮の位置（Fly の検討で決め直す。今は削りの線 13 にかかる）', ha='center', fontsize=8)
+axB.text(0, -16, f'奥の削り：線は机から {ZB:.0f}、{AB:.0f}°（深さ {DB:.2f}）。右下の値は左右の削りの奥の端の深さ。USB は上面と平行（Fly 案A、奥へ 7° 上がる）。座繰りの上の端は削りの線 13 を越えて奥の面にかかる', ha='center', fontsize=8)
 axB.set_title('背面図（奥から、USB 側）', fontsize=11)
 axB.set_xlim(-W / 2 - 20, W / 2 + 12); axB.set_ylim(-20, HB + 12)
 axN.axis('off')
@@ -123,7 +123,7 @@ axN.text(0, 0.05, '\n'.join([
     f'奥          {ZB:.0f}              {AB:.0f}°    {DB:.2f}',
     f'左右        {ZF:.0f} → {ZB:.0f}          {AS:.0f}°    {k * zb(-D / 2 + DF):.2f}〜{DS:.2f}〜{k * zb(D / 2 - DB):.2f}',
     '',
-    '計測からの角度：手前 76.0°・奥 52.4°・左右 56.3°',
+    '計測からの角度：手前 76.0°・奥 52.4°・左右 56.3°（奥は Fly のため 70°、左右は厚さのため 60°）',
     '（本人計測：線 8・13、深さ 2・10・7）']), fontsize=9, transform=axN.transAxes, family='monospace' if False else None)
 
 for ax, (xl, yl) in ((axT, ((-W / 2 - 8, W / 2 + 22), (-D / 2 - 20, D / 2 + 22))), (axF, ((-W / 2 - 20, W / 2 + 12), (-20, HB + 6))),
